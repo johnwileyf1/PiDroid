@@ -1,0 +1,171 @@
+<html><head><meta charset="utf-8"><title>PiDroid Quick Start Guide</title></head><body style="font-family:sans-serif">
+<h1>PiDroid Quick Start Guide</h1>
+<h1 id="before-you-start">Before you start</h1>
+<p>You need all of these:</p>
+<ul>
+<li>A Raspberry Pi (4, 400, 5 or 500) running Raspberry Pi OS with the desktop, or a PC running Ubuntu.</li>
+<li>A <strong>DVStick30</strong> plugged into a USB port. PiDroid uses it to turn your voice into digital audio and back.</li>
+<li>A <strong>USB headset</strong> (or a USB sound card with a microphone).</li>
+<li>An internet connection, Wi-Fi or Ethernet.</li>
+<li>PiDroid installed. If it is not, follow the <strong>README.txt</strong> that came with it first.</li>
+<li>Your <strong>amateur radio licence</strong>. PiDroid sends your voice over the air network under your callsign.</li>
+</ul>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p><strong>Please read.</strong> PiDroid is amateur radio software written by hams for hams. It is <strong>not</strong> a certified or warranted emergency communications system. Have another way to communicate, and check that it meets your agency’s requirements before you rely on it for served-agency work.</p>
+</td></tr></table></blockquote>
+<h1 id="step-1-start-pidroid">Step 1 — Start PiDroid</h1>
+<p>Open the menu and search for <strong>PiDroid</strong>. You can also type this in a terminal:</p>
+<pre><code>~/dev/pidroid/v1.0/run_pidroid.sh</code></pre>
+<p>If the installer told you to log out and back in, do that first.</p>
+
+<img src="images/main_quickstart.png" width="528" alt="Figure 1. The PiDroid window when you first start it. The numbers are the steps below." />
+<p><i>Figure 1. The PiDroid window when you first start it. The numbers are the steps below.</i></p>
+
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Where to look</th>
+<th bgcolor="#d9eef0">Step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Settings</strong> button</td>
+<td>Step 2: enter your callsign</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Reflector</strong> box</td>
+<td>Step 3: choose where to link</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Link</strong> button</td>
+<td>Step 4: connect</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>PTT</strong> button</td>
+<td>Step 5: talk</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Status lights</strong></td>
+<td>Check they are green</td>
+</tr>
+</tbody>
+</table>
+<h1 id="step-2-enter-your-callsign">Step 2 — Enter your callsign</h1>
+<p>PiDroid has no built-in callsign. It will not link until you set yours.</p>
+<ol type="1">
+<li>Click <strong>Settings</strong> (1).</li>
+<li>On the <strong>General</strong> tab, type your callsign in the <strong>Callsign</strong> box.</li>
+<li>Click <strong>OK</strong>.</li>
+</ol>
+
+<img src="images/set_general.png" width="306" alt="Figure 2. Settings, General tab. Type your callsign in box 1." />
+<p><i>Figure 2. Settings, General tab. Type your callsign in box 1.</i></p>
+
+<h1 id="step-3-choose-a-reflector">Step 3 — Choose a reflector</h1>
+<p>A <em>reflector</em> is a server on the internet that passes voice between everyone linked to it.</p>
+<p>Click the <strong>Reflector</strong> box (2) and pick one. You can also click in the box and <strong>type part of a name</strong> to search the list. The first time, PiDroid downloads the list, which can take a few seconds.</p>
+<p><strong>For your first test, choose the Parrot.</strong> Type <code>Parrot</code> and pick <strong>US-PA Parrot (22022)</strong>. The Parrot plays your voice back to you, so you can check everything without bothering anyone.</p>
+<h1 id="step-4-link">Step 4 — Link</h1>
+<p>Click <strong>Link</strong> (3). The top status light changes to <strong>Connecting…</strong> and then to green <strong>Connected</strong>. The bottom light should read <strong>DVStick30 ready</strong>.</p>
+
+<img src="images/main_linked.png" width="528" alt="Figure 3. Linked. 1: both lights are green. 2: Link is greyed out and Unlink is ready. 3: your own transmission appears in Last Heard in red. 4: RX and TX status." />
+<p><i>Figure 3. Linked. 1: both lights are green. 2: Link is greyed out and Unlink is ready. 3: your own transmission appears in Last Heard in red. 4: RX and TX status.</i></p>
+
+<h1 id="step-5-test-with-the-parrot">Step 5 — Test with the Parrot</h1>
+<ol type="1">
+<li>Keep your headset volume low to start.</li>
+<li><strong>Press and hold</strong> the <strong>PTT</strong> button (4), or <strong>hold the space bar</strong>.</li>
+<li>Wait for the short <strong>beep</strong>, then speak for a few seconds: <em>“This is K5GDE testing.”</em></li>
+<li><strong>Release.</strong> A moment later the Parrot plays your voice back. That is the <strong>Parrot replay</strong>.</li>
+</ol>
+<p>If you hear yourself, PiDroid is working in both directions. The dial shows your voice level while you talk: normal speech should reach the middle to upper part of the dial and should not stay in the red.</p>
+<h1 id="step-6-go-on-the-air">Step 6 — Go on the air</h1>
+<ol type="1">
+<li>Click <strong>Unlink</strong>.</li>
+<li>Choose a real reflector. <strong>US-XLX979</strong> is the default.</li>
+<li>Click <strong>Link</strong>.</li>
+<li><strong>Listen first.</strong> Stations that are heard appear in the <strong>Last Heard</strong> list on the right.</li>
+<li>When the channel is quiet, hold <strong>PTT</strong> (or the space bar), wait for the beep, and say your callsign.</li>
+</ol>
+<p>PiDroid has no transmit time limit, so release PTT when you finish.</p>
+<h1 id="step-7-finish">Step 7 — Finish</h1>
+<p>Click <strong>Unlink</strong>, then close the window.</p>
+<h1 id="handy-things-to-know">Handy things to know</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">To do this</th>
+<th bgcolor="#d9eef0">Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Talk without the mouse</td>
+<td>Hold the <strong>space bar</strong></td>
+</tr>
+<tr class="even">
+<td>Silence the speaker</td>
+<td>Tick <strong>Mute speaker</strong> (talking still works)</td>
+</tr>
+<tr class="odd">
+<td>Look up a station</td>
+<td>Click its <strong>callsign</strong> in Last Heard: its QRZ.com page opens</td>
+</tr>
+<tr class="even">
+<td>See who you heard</td>
+<td>Click <strong>QSO Log</strong></td>
+</tr>
+<tr class="odd">
+<td>See program messages</td>
+<td>Click <strong>Show log</strong></td>
+</tr>
+<tr class="even">
+<td>Change the headset or microphone</td>
+<td><strong>Settings</strong>, then the <strong>Audio</strong> tab</td>
+</tr>
+</tbody>
+</table>
+<h1 id="if-something-does-not-work">If something does not work</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">What you see</th>
+<th bgcolor="#d9eef0">What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“Callsign needed”</td>
+<td>Enter your callsign in Settings (Step 2).</td>
+</tr>
+<tr class="even">
+<td>Link stays on “Connecting…” then says “No reply from reflector”</td>
+<td>Check your internet. Try another reflector.</td>
+</tr>
+<tr class="odd">
+<td>Bottom light says “Vocoder not found”</td>
+<td>Plug in the DVStick30 and click Unlink, then Link. If it still fails, see the Users Manual, Troubleshooting.</td>
+</tr>
+<tr class="even">
+<td>No sound</td>
+<td>Check the Audio tab, and that <strong>Mute speaker</strong> is off.</td>
+</tr>
+<tr class="odd">
+<td>PTT does nothing</td>
+<td>You must be linked (the top light green).</td>
+</tr>
+</tbody>
+</table>
+<p>PiDroid keeps a log at <code>~/.local/share/pidroid/pidroid.log</code>. If you need help, open an issue at github.com/johnwileyf1/PiDroid/issues, or send that file to john.wileyf1@gmail.com (K5GDE), and say what you were doing.</p>
+<p>73 de K5GDE and N5RWK</p>
+
+</body></html>

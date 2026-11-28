@@ -1,0 +1,61 @@
+PiDroid - Notices and Attribution
+=================================
+
+PiDroid is a YSF digital voice client for the Raspberry Pi, written by K5GDE
+and N5RWK.
+
+Third-party code
+----------------
+The following source files in this package are taken, unmodified, from the
+YSFClients project by Jonathan Naylor, G4KLX (with contributions by
+Andy Uribe, CA6JAU), and are licensed under the GNU General Public License,
+version 2 or (at your option) any later version:
+
+    src/ysf/YSFFICH.cpp        include/ysf/YSFFICH.h
+    src/ysf/YSFConvolution.cpp include/ysf/YSFConvolution.h
+    src/ysf/CRCenc.cpp         include/ysf/CRCenc.h
+    src/ysf/Golay24128.cpp     include/ysf/Golay24128.h
+
+The original copyright notices remain at the top of each of those files.
+They must not be removed.
+
+Golay24128.cpp also carries the notice "Copyright (C) 2002 by Robert H.
+Morelos-Zaragoza. All rights reserved." That notice is part of the original
+file and is reproduced here as required.
+
+License of PiDroid
+------------------
+Because PiDroid is built together with the GPL code above, PiDroid as a
+whole is distributed under the GNU General Public License, version 2 or (at
+your option) any later version. A copy of the license text is in COPYING
+(GPL version 2), also available at https://www.gnu.org/licenses/.
+
+PiDroid comes with ABSOLUTELY NO WARRANTY, to the extent permitted by law.
+
+PiDroid uses the Qt 5 toolkit (licensed under the GNU LGPL), which is
+installed from your operating system's packages and linked dynamically. It
+is not included in this package.
+
+Amateur radio and emergency use
+-------------------------------
+PiDroid is amateur radio software. It is not a certified, tested or
+warranted emergency communications system. Anyone using it for emergency or
+served-agency work is responsible for checking that it meets the
+requirements of their own agency and for keeping another means of
+communication available.
+
+Acknowledgements
+----------------
+DVSI AMBE-3000 / DVStick30 protocol behaviour was verified against DVSI
+documentation. YSF protocol behaviour was verified against the G4KLX
+YSFClients reference code and live traffic.
+
+Copyright
+---------
+PiDroid's own source files are Copyright (C) 2026 John Wiley (K5GDE), and are released under the
+GNU General Public License, version 2 or (at your option) any later version.
+
+Trademarks: Raspberry Pi is a trademark of Raspberry Pi Ltd. Yaesu and System Fusion
+are trademarks of Yaesu Musen Co., Ltd. AMBE and DVStick are trademarks of their
+respective owners. All other names are the property of their owners. PiDroid is not
+affiliated with or endorsed by any of them.

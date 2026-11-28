@@ -1,0 +1,888 @@
+<html><head><meta charset="utf-8"><title>PiDroid Users Manual</title></head><body style="font-family:sans-serif">
+<h1>PiDroid Users Manual</h1>
+<h1 id="about-this-manual">About this manual</h1>
+<p>This manual describes every part of PiDroid and how to use it. If you only want to get on the air, the <strong>Quick Start Guide</strong> is shorter. Come back here when you want the detail.</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Chapter</th>
+<th bgcolor="#d9eef0">What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>What PiDroid is, what it is not, and the safety notice</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>What you need</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Installing and updating</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>First start</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>A tour of the main window</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Linking to a reflector</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Transmitting</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Receiving</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>The QSO Log</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Settings</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Messages and status lights</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Troubleshooting</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Files, logs and getting help</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Advanced settings</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Removing PiDroid</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Licence and credits</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>Keyboard and mouse summary</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>Glossary</td>
+</tr>
+</tbody>
+</table>
+<h1 id="about-pidroid">1. About PiDroid</h1>
+<h2 id="what-pidroid-does">1.1 What PiDroid does</h2>
+<p>PiDroid is a <strong>YSF (Yaesu System Fusion) digital voice client</strong> for the Raspberry Pi. It lets you talk with other amateur radio operators over the internet, using your own headset.</p>
+<p>It connects to a <strong>reflector</strong>, an internet server that passes voice between everyone linked to it. Stations on the same reflector hear each other, whether they are on a PC, a phone, or a radio through a hotspot or repeater.</p>
+<p>PiDroid uses a <strong>DVStick30</strong> (a small USB device) to convert your voice to the digital form that YSF uses, and to convert received audio back to sound.</p>
+<h2 id="what-pidroid-is-not">1.2 What PiDroid is not</h2>
+<ul>
+<li>It is <strong>not a radio.</strong> It does not transmit on the air by itself. It puts your voice on the internet.</li>
+<li>It supports <strong>YSF only.</strong> There is no DMR, D-STAR or FCS room support in this version.</li>
+<li>It needs the <strong>DVStick30</strong>. There is no software voice encoder.</li>
+<li>It is <strong>not a certified emergency communications system</strong>.</li>
+</ul>
+<h2 id="safety-and-emergency-use-notice">1.3 Safety and emergency-use notice</h2>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p>PiDroid is amateur radio software written by hams for hams. It is <strong>not</strong> a certified, tested or warranted emergency communications system. If you use it for emergency or served-agency work, you are responsible for checking that it meets your agency’s own requirements, and for having another way to communicate. It comes with <strong>no warranty of any kind</strong>.</p>
+</td></tr></table></blockquote>
+<p>You must hold a valid amateur radio licence to transmit with PiDroid. You are responsible for following the rules of your licence and of the reflector you use.</p>
+<h1 id="what-you-need">2. What you need</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">You need</th>
+<th bgcolor="#d9eef0">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A computer</td>
+<td>A Raspberry Pi 4, 400, 5 or 500 running Raspberry Pi OS with the desktop (Debian 12 or 13). A PC running Ubuntu 22.04 or 24.04 also works. A desktop session is required.</td>
+</tr>
+<tr class="even">
+<td>A DVStick30</td>
+<td>Plugged into a USB port before you start PiDroid.</td>
+</tr>
+<tr class="odd">
+<td>A headset</td>
+<td>A USB headset with a microphone, or a USB sound card with a microphone and speaker.</td>
+</tr>
+<tr class="even">
+<td>An internet connection</td>
+<td>Wi-Fi or Ethernet. PiDroid uses ordinary outgoing internet traffic, so you normally do not need to change your router.</td>
+</tr>
+<tr class="odd">
+<td>Your callsign</td>
+<td>Entered in Settings.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="installing-and-updating">3. Installing and updating</h1>
+<h2 id="installing">3.1 Installing</h2>
+<p>PiDroid comes as a package containing an installer script. The <strong>README.txt</strong> in the package has the exact steps. In short:</p>
+<ol type="1">
+<li>Unpack the package.</li>
+<li>Open a terminal in the unpacked folder and run <code>./pidroid_setup.sh</code>.</li>
+<li>Answer the questions. The installer asks for your callsign and for your password (to install the programs PiDroid needs).</li>
+<li>Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi.</li>
+<li>If the installer says to log out and back in, do so. This gives you permission to use the DVStick30.</li>
+</ol>
+<p>The installer puts PiDroid in <code>~/dev/pidroid/v1.0</code> and adds a <strong>PiDroid</strong> entry to your menu.</p>
+<h2 id="updating">3.2 Updating</h2>
+<p>Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to <strong>move the old copy aside</strong>. Answer <strong>y</strong>. Your old copy is kept with a name ending in <code>.bak.&lt;date&gt;</code>, and your settings are kept.</p>
+<h1 id="first-start">4. First start</h1>
+<p>Start PiDroid from the menu (search for <strong>PiDroid</strong>), or in a terminal:</p>
+<pre><code>~/dev/pidroid/v1.0/run_pidroid.sh</code></pre>
+<ol type="1">
+<li>Click <strong>Settings</strong> and enter your callsign on the <strong>General</strong> tab. PiDroid will not link until a callsign is set.</li>
+<li>On the <strong>Audio</strong> tab, leave both devices on <strong>(system default)</strong>, or choose your headset.</li>
+<li>Click <strong>OK</strong>.</li>
+<li>Choose a reflector and click <strong>Link</strong>. Chapter 6 explains how.</li>
+</ol>
+<p>The Quick Start Guide walks through a first test on the Parrot reflector.</p>
+<h1 id="a-tour-of-the-main-window">5. A tour of the main window</h1>
+
+<img src="images/main_tour.png" width="549" alt="Figure 5.1. The main window, with each part numbered." />
+<p><i>Figure 5.1. The main window, with each part numbered.</i></p>
+
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Part</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Connection</strong> line</td>
+<td>Shows the reflector address, and the local port PiDroid is using, once you are linked. Shows <code>Connection: --</code> when you are not.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Status lights</strong></td>
+<td>The top light shows the link to the reflector. The bottom light shows the DVStick30. See Chapter 11.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Reflector</strong> box</td>
+<td>Choose a reflector, or type to search the list. It is locked while you are linked.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>Link</strong></td>
+<td>Connects to the chosen reflector.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Unlink</strong></td>
+<td>Disconnects. It is only available while you are linked.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><strong>Audio Level</strong> dial</td>
+<td>Shows how loud your voice is while you transmit, and how loud the received audio is while you listen. The <strong>CLIP</strong> light comes on when the level is too high.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>TX / RX / ALC</strong> line</td>
+<td><code>TX:</code> is <em>active</em> while you transmit. <code>RX:</code> is <em>active</em> while you receive. <code>ALC:</code> shows the automatic gain (for example <code>3.2x</code>) while you transmit.</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><strong>Mute speaker</strong></td>
+<td>Silences received audio. It does not affect transmit or the dial.</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td><strong>Current Call</strong></td>
+<td>Shows who is talking and to whom, for example <code>Call: N5RWK → ALL (Group)</code>.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td><strong>PTT</strong></td>
+<td>Hold it to transmit. Release it to listen.</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td><strong>Last Heard (UTC)</strong></td>
+<td>A list of recent stations: time, callsign, who they called, and how long they talked.</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td><strong>Show log</strong></td>
+<td>Shows or hides a panel of program messages under the window. The button then reads <strong>Hide log</strong>.</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td><strong>Settings</strong></td>
+<td>Opens the Settings window (Chapter 10).</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td><strong>Help</strong></td>
+<td>Shows information about PiDroid and this manual.</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td><strong>QSO Log</strong></td>
+<td>Opens the list of stations PiDroid has heard (Chapter 9).</td>
+</tr>
+</tbody>
+</table>
+<p>If PiDroid has a problem with your microphone or speaker, a red or amber message appears along the bottom of the window. Chapter 11 lists the messages.</p>
+<h1 id="linking-to-a-reflector">6. Linking to a reflector</h1>
+<h2 id="choosing-a-reflector">6.1 Choosing a reflector</h2>
+<p>PiDroid keeps a list of YSF reflectors. It downloads the list from the internet and keeps a copy, so it is available even when you are offline. The box shows <strong>Downloading reflector list…</strong> until the list is ready.</p>
+<ul>
+<li>Click the arrow to scroll the list, or</li>
+<li>Click in the box and <strong>type part of a name or number</strong>. The list narrows as you type.</li>
+</ul>
+<p>When you pick one, PiDroid remembers it for next time.</p>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p><strong>Test first.</strong> The <strong>Parrot</strong> reflector (US-PA Parrot, 22022) plays your own voice back to you. Use it to check your headset without calling anyone.</p>
+</td></tr></table></blockquote>
+<p>The default reflector is <strong>US-XLX979 (87708)</strong>.</p>
+<h2 id="linking">6.2 Linking</h2>
+<p>Click <strong>Link</strong>. The top status light shows <strong>Connecting…</strong> and then green <strong>Connected</strong>. If the reflector does not answer within about 8 seconds, it shows <strong>No reply from reflector</strong>.</p>
+<h2 id="changing-reflector">6.3 Changing reflector</h2>
+<p>The Reflector box is locked while you are linked. To change: click <strong>Unlink</strong>, choose the new reflector, then click <strong>Link</strong>.</p>
+<h2 id="entering-a-reflector-by-hand">6.4 Entering a reflector by hand</h2>
+<p>If the reflector you want is not in the list, open <strong>Settings</strong>, <strong>General</strong> tab. Type its address in <strong>Reflector Host</strong> and its number in <strong>Port</strong>. YSF reflectors normally use port 42000.</p>
+<h2 id="linking-automatically-at-start">6.5 Linking automatically at start</h2>
+<p>On the <strong>YSF</strong> tab in Settings, tick <strong>Enable at Start</strong>. PiDroid then links to the <strong>Default Reflector Host</strong> and <strong>Default Port</strong> each time it starts.</p>
+<h1 id="transmitting">7. Transmitting</h1>
+
+<img src="images/main_linked.png" width="507" alt="Figure 7.1. Linked and ready." />
+<p><i>Figure 7.1. Linked and ready.</i></p>
+
+<h2 id="keying-up">7.1 Keying up</h2>
+<p>Hold down <strong>PTT</strong> with the mouse, or <strong>hold the space bar</strong>. Speak after you hear the short <strong>beep</strong>. Release to stop.</p>
+<ul>
+<li><strong>PTT only works while you are linked.</strong></li>
+<li>While you transmit you do not hear other stations.</li>
+<li>Your transmission shows in <strong>Last Heard</strong> in red, with <code>TX</code> in the <strong>To</strong> column.</li>
+<li>PiDroid has <strong>no transmit time limit</strong>. Release PTT when you finish.</li>
+</ul>
+<h2 id="the-space-bar">7.2 The space bar</h2>
+<p>The space bar works as PTT whenever the PiDroid window is active, except while you are typing in a text box (such as the callsign). If the PiDroid window loses focus while you are holding the space bar, PiDroid stops transmitting so it is never left keyed.</p>
+<h2 id="your-voice-level">7.3 Your voice level</h2>
+<p>While you transmit, the <strong>Audio Level</strong> dial shows your microphone level in dBFS (the scale runs from -60 to 0).</p>
+<ul>
+<li><strong>Good:</strong> normal speech reaches the middle to upper part of the dial, roughly -24 to -12.</li>
+<li><strong>Too quiet:</strong> the needle hardly moves above -48. Received audio will sound grainy. Raise <strong>Input Volume</strong> in Settings, or the microphone volume in the system Sound settings.</li>
+<li><strong>Too loud:</strong> the needle sits in the red and the <strong>CLIP</strong> light flashes. Turn the microphone volume down a little.</li>
+</ul>
+<h2 id="automatic-level-control-alc">7.4 Automatic Level Control (ALC)</h2>
+<p>PiDroid has an <strong>Automatic Level Control</strong>. It raises quiet voices and lowers loud ones so that you sound at a steady level to everyone. It is on by default. The number next to <strong>ALC:</strong> is the gain it is applying. If that number stays high (above about 10x) while you speak normally, your microphone is too quiet: turn it up.</p>
+<p>You can switch it off with <strong>Use Automatic Level Control</strong> on the <strong>Audio</strong> tab.</p>
+<h1 id="receiving">8. Receiving</h1>
+<p>Received voice plays through your headset or speaker. While someone is talking:</p>
+<ul>
+<li><strong>RX:</strong> reads <em>active</em>.</li>
+<li><strong>Current Call</strong> shows who is talking, who they called, and whether the call is to a <em>Group</em> or an <em>Individual</em>.</li>
+<li>The station is added to <strong>Last Heard</strong> in green.</li>
+<li>The dial shows the level of the received audio.</li>
+</ul>
+<p><strong>Mute speaker</strong> silences the audio without leaving the reflector.</p>
+<p>PiDroid holds a small amount of audio in reserve to smooth out irregular internet delivery. This adds a small delay, about a fifth of a second. If your internet connection is poor (for example weak Wi-Fi) the audio can still break up. A wired connection helps.</p>
+<h2 id="last-heard">8.1 Last Heard</h2>
+<p>The <strong>Last Heard</strong> list shows the newest station at the top. Columns are <strong>Time</strong> (UTC), <strong>Callsign</strong>, <strong>To</strong> and <strong>Dur</strong> (minutes:seconds). Green is a station you heard. Red is you.</p>
+<p><strong>Click a callsign</strong> to open that station’s page on QRZ.com in your web browser. Move the mouse over a callsign to see a tip.</p>
+<h1 id="the-qso-log">9. The QSO Log</h1>
+
+<img src="images/qso_log.png" width="549" alt="Figure 9.1. The QSO Log window." />
+<p><i>Figure 9.1. The QSO Log window.</i></p>
+
+<p>Click <strong>QSO Log</strong> to see the stations PiDroid has heard.</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Part</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Notice</td>
+<td>A reminder: these are stations PiDroid <strong>heard</strong>, not confirmed two-way contacts.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>List</td>
+<td>One row per station heard, newest first.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Column headings</td>
+<td>Date (UTC), Start, Dur (s), Callsign, To, Reflector and Mode.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Summary line</td>
+<td>How many records there are, and where the file is kept.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Remove selected</strong></td>
+<td>Deletes the rows you have selected from the file, after asking you to confirm. Select several rows with the Ctrl or Shift key.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><strong>Show file location</strong></td>
+<td>Opens the folder that holds the file.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>Close</strong></td>
+<td>Closes the window.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-recorded">9.1 What is recorded</h2>
+<p>PiDroid adds a record each time a station finishes talking and it was heard for at least half a second. It does <strong>not</strong> record your own transmissions. Each record has the callsign, date and start and end time (UTC), the reflector, who it was called to, and the mode (<code>DIGITALVOICE</code> / <code>C4FM</code>).</p>
+<h2 id="the-log-file">9.2 The log file</h2>
+<p>The log is a standard <strong>ADIF</strong> file at:</p>
+<pre><code>~/.local/share/pidroid/qso.adi</code></pre>
+<p>Most logging programs can import ADIF.</p>
+<h2 id="before-you-use-it-for-awards-or-lotw">9.3 Before you use it for awards or LoTW</h2>
+<p>PiDroid records stations it <strong>heard</strong>. It does not know whether you worked them. Before you submit anything to LoTW or another award programme:</p>
+<ul>
+<li>Remove every row for a station you did not actually work. Use <strong>Remove selected</strong>.</li>
+<li>A reflector link has no radio band, so <strong>no band is recorded</strong>. Add the band in the TQSL editor or in your logging program before you sign.</li>
+</ul>
+<h2 id="turning-logging-off">9.4 Turning logging off</h2>
+<p>To stop PiDroid writing the log, see Chapter 14.</p>
+<h1 id="settings">10. Settings</h1>
+<p>Click <strong>Settings</strong> and use the three tabs. Click <strong>OK</strong> when you are done.</p>
+<h2 id="general-tab">10.1 General tab</h2>
+
+<img src="images/set_general.png" width="306" alt="Figure 10.1. General tab." />
+<p><i>Figure 10.1. General tab.</i></p>
+
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Setting</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Callsign</strong></td>
+<td>Your callsign. Required. PiDroid will not link without it.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Reflector List</strong></td>
+<td>The same searchable list as on the main window.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Reflector Host</strong></td>
+<td>The address of the reflector. Filled in when you pick one from the list. You can type an address by hand.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>Port</strong></td>
+<td>The reflector’s port number. Normally 42000.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="audio-tab">10.2 Audio tab</h2>
+
+<img src="images/set_audio.png" width="306" alt="Figure 10.2. Audio tab." />
+<p><i>Figure 10.2. Audio tab.</i></p>
+
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Setting</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Microphone</strong></td>
+<td>Which microphone to use. <strong>(system default)</strong> follows your system Sound settings.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Speaker / Headset</strong></td>
+<td>Which output to use. <strong>(system default)</strong> follows your system Sound settings.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Advanced…</strong></td>
+<td>Shows every audio device on the computer so you can choose one by name.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>Use Automatic Level Control</strong></td>
+<td>Keeps your transmitted level steady. Recommended.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Input Volume</strong></td>
+<td>Microphone level inside PiDroid.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><strong>Output Volume</strong></td>
+<td>Playback level inside PiDroid. If this slider does not change how loud the headset is, use the volume control in the system taskbar.</td>
+</tr>
+</tbody>
+</table>
+<p>Changes to the audio devices take effect the next time you <strong>Link</strong>.</p>
+<h2 id="ysf-tab">10.3 YSF tab</h2>
+
+<img src="images/set_ysf.png" width="306" alt="Figure 10.3. YSF tab." />
+<p><i>Figure 10.3. YSF tab.</i></p>
+
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Setting</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>Default Reflector Host</strong></td>
+<td>The reflector PiDroid links to at start, if <strong>Enable at Start</strong> is ticked.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Default Port</strong></td>
+<td>Its port number. Normally 42000.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Enable at Start</strong></td>
+<td>Link automatically when PiDroid starts.</td>
+</tr>
+</tbody>
+</table>
+<p>Settings are stored in <code>~/.config/pidroid.ini</code>.</p>
+<h1 id="messages-and-status-lights">11. Messages and status lights</h1>
+<h2 id="the-two-status-lights">11.1 The two status lights</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Light</th>
+<th bgcolor="#d9eef0">Text</th>
+<th bgcolor="#d9eef0">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Top</td>
+<td><strong>Disconnected</strong></td>
+<td>You are not linked.</td>
+</tr>
+<tr class="even">
+<td>Top</td>
+<td><strong>Connecting…</strong></td>
+<td>PiDroid has asked the reflector to accept it and is waiting.</td>
+</tr>
+<tr class="odd">
+<td>Top</td>
+<td><strong>Connected</strong> (green)</td>
+<td>You are linked and the reflector is answering.</td>
+</tr>
+<tr class="even">
+<td>Top</td>
+<td><strong>No reply from reflector</strong></td>
+<td>The reflector did not answer within about 8 seconds.</td>
+</tr>
+<tr class="odd">
+<td>Top</td>
+<td><strong>No response (N s)</strong></td>
+<td>You were linked, but the reflector has been silent for N seconds. Check your internet.</td>
+</tr>
+<tr class="even">
+<td>Bottom</td>
+<td><strong>Vocoder: –</strong></td>
+<td>Not linked, so the DVStick30 is not in use.</td>
+</tr>
+<tr class="odd">
+<td>Bottom</td>
+<td><strong>DVStick30 ready</strong> (green)</td>
+<td>The DVStick30 was found and started.</td>
+</tr>
+<tr class="even">
+<td>Bottom</td>
+<td><strong>Vocoder not found</strong></td>
+<td>PiDroid cannot use the DVStick30. See Chapter 12.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="messages-along-the-bottom-of-the-window">11.2 Messages along the bottom of the window</h2>
+<p>A red message is a problem. An amber message is a warning. Several can show at once, separated by <code>|</code>. They clear when you Unlink.</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Message</th>
+<th bgcolor="#d9eef0">Meaning and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Audio output "..." not found - using system default</code></td>
+<td>The speaker you chose is not plugged in, so PiDroid used the default. Plug it in or choose another in Settings.</td>
+</tr>
+<tr class="even">
+<td><code>Microphone "..." not found - using system default</code></td>
+<td>The same, for the microphone.</td>
+</tr>
+<tr class="odd">
+<td><code>Microphone would not open - using system default</code></td>
+<td>The chosen microphone was busy. PiDroid switched to the default.</td>
+</tr>
+<tr class="even">
+<td><code>Microphone cannot be opened - device busy or unavailable</code></td>
+<td>PiDroid cannot use any microphone. Close other programs that use it, or check the headset.</td>
+</tr>
+<tr class="odd">
+<td><code>No usable microphone device</code></td>
+<td>No microphone was found. Plug in your headset.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="other-messages">11.3 Other messages</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Message</th>
+<th bgcolor="#d9eef0">Meaning and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Callsign needed</strong></td>
+<td>A box that appears when you click Link with no callsign. Enter it in Settings.</td>
+</tr>
+<tr class="even">
+<td><strong>List unavailable</strong> (in the reflector box)</td>
+<td>The reflector list could not be downloaded and there is no saved copy. Type the reflector address in Settings.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="troubleshooting">12. Troubleshooting</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Problem</th>
+<th bgcolor="#d9eef0">What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>“Vocoder not found”</strong></td>
+<td>1. Is the DVStick30 plugged in? In a terminal, type <code>lsusb \| grep 0403:6015</code>. If nothing is printed, the system cannot see it. Try another USB port. 2. Type <code>ls /dev/ttyUSB*</code>. You should see a device such as <code>/dev/ttyUSB0</code>. 3. Type <code>groups</code>. The list must include <strong>dialout</strong>. If it does not, run <code>sudo usermod -aG dialout $USER</code>, then log out and back in. 4. Another program may be using the stick. The installer offers to turn off ModemManager and brltty, which are known to grab it.</td>
+</tr>
+<tr class="even">
+<td><strong>No sound when others talk</strong></td>
+<td>Is <strong>Mute speaker</strong> ticked? Is the right output chosen on the Audio tab? Is the system volume up? In a terminal, <code>aplay -l</code> lists the playback devices.</td>
+</tr>
+<tr class="odd">
+<td><strong>Others cannot hear me</strong></td>
+<td>Does the dial move when you talk? If not, check the microphone on the Audio tab and in the system Sound settings. In a terminal, <code>arecord -l</code> lists the capture devices.</td>
+</tr>
+<tr class="even">
+<td><strong>Sound is too quiet or too loud</strong></td>
+<td>See section 7.3.</td>
+</tr>
+<tr class="odd">
+<td><strong>Audio breaks up</strong></td>
+<td>Usually the internet. Try a wired connection, or get closer to the Wi-Fi. A different reflector may help.</td>
+</tr>
+<tr class="even">
+<td><strong>PTT does nothing</strong></td>
+<td>You must be linked (top light green).</td>
+</tr>
+<tr class="odd">
+<td><strong>The space bar types a space instead of keying</strong></td>
+<td>You are typing in a text box. Click in the main window, away from the box.</td>
+</tr>
+<tr class="even">
+<td><strong>“No reply from reflector”</strong></td>
+<td>Check the internet. The reflector may be down: try another.</td>
+</tr>
+<tr class="odd">
+<td><strong>The beep is late</strong></td>
+<td>Update to the newest package. Earlier builds could be slow on computers with many audio devices.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="files-logs-and-getting-help">13. Files, logs and getting help</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">What</th>
+<th bgcolor="#d9eef0">Where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Settings</td>
+<td><code>~/.config/pidroid.ini</code></td>
+</tr>
+<tr class="even">
+<td>PiDroid program log</td>
+<td><code>~/.local/share/pidroid/pidroid.log</code></td>
+</tr>
+<tr class="odd">
+<td>The previous run’s log</td>
+<td><code>~/.local/share/pidroid/pidroid.log.1</code></td>
+</tr>
+<tr class="even">
+<td>QSO log (ADIF)</td>
+<td><code>~/.local/share/pidroid/qso.adi</code></td>
+</tr>
+<tr class="odd">
+<td>Installer log</td>
+<td><code>~/pidroid_install_&lt;date&gt;.log</code></td>
+</tr>
+</tbody>
+</table>
+<p>To report a problem, send <strong>pidroid.log</strong> (and <strong>pidroid.log.1</strong> if the problem happened on the run before) to K5GDE. Please also say what you were doing and what you saw. The <strong>Show log</strong> button shows the same messages as they happen.</p>
+<h2 id="contact">13.1 Contact</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">How</th>
+<th bgcolor="#d9eef0">Where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Project page</td>
+<td>github.com/johnwileyf1/PiDroid</td>
+</tr>
+<tr class="even">
+<td>Report a problem</td>
+<td>github.com/johnwileyf1/PiDroid/issues</td>
+</tr>
+<tr class="odd">
+<td>Email</td>
+<td>john.wileyf1@gmail.com</td>
+</tr>
+<tr class="even">
+<td>QRZ</td>
+<td>K5GDE (qrz.com/db/K5GDE)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="advanced-settings">14. Advanced settings</h1>
+<p>These are for people who like to tune things. They may change in later versions. Start PiDroid from a terminal with the setting in front of the command. For example:</p>
+<pre><code>PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v1.0/run_pidroid.sh</code></pre>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Setting</th>
+<th bgcolor="#d9eef0">Default</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PIDROID_ALC_TARGET_DBFS</code></td>
+<td>-20</td>
+<td>The level the ALC aims for on your voice, in dBFS.</td>
+</tr>
+<tr class="even">
+<td><code>PIDROID_ALC_MAX_GAIN_DB</code></td>
+<td>12</td>
+<td>The most boost the ALC may add, in dB.</td>
+</tr>
+<tr class="odd">
+<td><code>PIDROID_ALC_GATE_DBFS</code></td>
+<td>-48</td>
+<td>Below this microphone level the ALC holds its gain, so pauses do not bring up background noise.</td>
+</tr>
+<tr class="even">
+<td><code>PIDROID_QSO_LOG</code></td>
+<td>on</td>
+<td>Set to <code>0</code> to stop PiDroid writing the QSO log.</td>
+</tr>
+<tr class="odd">
+<td><code>PIDROID_QSO_LOG_ECHO</code></td>
+<td>off</td>
+<td>Set to <code>1</code> to also log your own transmissions (for example when testing on the Parrot).</td>
+</tr>
+</tbody>
+</table>
+<h1 id="removing-pidroid">15. Removing PiDroid</h1>
+<p>Delete these:</p>
+<pre><code>rm -rf ~/dev/pidroid/v1.0
+rm -f  ~/.local/share/applications/pidroid.desktop
+rm -f  ~/.config/pidroid.ini
+rm -rf ~/.local/share/pidroid</code></pre>
+<p>The last line also deletes your QSO log, so copy <code>qso.adi</code> somewhere first if you want to keep it. The installer’s other programs (such as the Qt libraries) are ordinary system packages and can stay.</p>
+<h1 id="licence-and-credits">16. Licence and credits</h1>
+<p>PiDroid was written by <strong>K5GDE</strong> and <strong>N5RWK</strong>.</p>
+<p>It includes code from <strong>G4KLX’s YSFClients</strong> (YSFFICH, YSFConvolution, CRCenc and Golay24128, with contributions by CA6JAU). Golay24128 also carries a 2002 notice by Robert H. Morelos-Zaragoza. PiDroid is distributed under the <strong>GNU General Public License, version 2 or (at your option) any later version</strong>, and comes with no warranty. It uses the Qt 5 toolkit (LGPL) from your system. The package contains the notice (<code>NOTICE.txt</code>) and the licence text (<code>COPYING</code>).</p>
+<h2 id="privacy-what-pidroid-connects-to">16.1 Privacy: what PiDroid connects to</h2>
+<p>PiDroid sends no telemetry and has no accounts. Your callsign, settings and QSO log stay on your Pi. It makes only these connections:</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">To</th>
+<th bgcolor="#d9eef0">Why</th>
+<th bgcolor="#d9eef0">When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Your YSF reflector</td>
+<td>The radio traffic itself</td>
+<td>While linked</td>
+</tr>
+<tr class="even">
+<td>www.pistar.uk (https)</td>
+<td>The public list of YSF reflectors</td>
+<td>At most every 24 hours</td>
+</tr>
+<tr class="odd">
+<td>cloudflare-dns.com (https)</td>
+<td>Look up a reflector given as a host name</td>
+<td>Only when needed</td>
+</tr>
+<tr class="even">
+<td>qrz.com</td>
+<td>Show a station’s page</td>
+<td>Only when you click a callsign (opens in your browser)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="appendix-a.-keyboard-and-mouse-summary">Appendix A. Keyboard and mouse summary</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Action</th>
+<th bgcolor="#d9eef0">How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transmit</td>
+<td>Hold <strong>PTT</strong>, or hold the <strong>space bar</strong></td>
+</tr>
+<tr class="even">
+<td>Stop transmitting</td>
+<td>Release</td>
+</tr>
+<tr class="odd">
+<td>Search the reflector list</td>
+<td>Click in the Reflector box and type</td>
+</tr>
+<tr class="even">
+<td>Look up a station</td>
+<td>Click its callsign in Last Heard</td>
+</tr>
+<tr class="odd">
+<td>Select several QSO Log rows</td>
+<td>Hold <strong>Ctrl</strong> or <strong>Shift</strong> while clicking</td>
+</tr>
+</tbody>
+</table>
+<h1 id="appendix-b.-glossary">Appendix B. Glossary</h1>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Term</th>
+<th bgcolor="#d9eef0">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>ADIF</strong></td>
+<td>Amateur Data Interchange Format. A standard file format for amateur radio logs.</td>
+</tr>
+<tr class="even">
+<td><strong>ALC</strong></td>
+<td>Automatic Level Control. Keeps your transmitted level steady.</td>
+</tr>
+<tr class="odd">
+<td><strong>AMBE</strong></td>
+<td>The voice coding that YSF uses. The DVStick30 does the work.</td>
+</tr>
+<tr class="even">
+<td><strong>C4FM</strong></td>
+<td>The radio modulation YSF uses. It is recorded in the QSO Log as the mode.</td>
+</tr>
+<tr class="odd">
+<td><strong>dBFS</strong></td>
+<td>Decibels relative to full scale. 0 is the loudest the system can carry.</td>
+</tr>
+<tr class="even">
+<td><strong>DVStick30</strong></td>
+<td>A USB device that converts voice to and from AMBE digital voice.</td>
+</tr>
+<tr class="odd">
+<td><strong>LoTW</strong></td>
+<td>Logbook of The World. A confirmation service for contacts.</td>
+</tr>
+<tr class="even">
+<td><strong>Parrot</strong></td>
+<td>A reflector that plays your own voice back to you. Used for testing.</td>
+</tr>
+<tr class="odd">
+<td><strong>PTT</strong></td>
+<td>Push to talk.</td>
+</tr>
+<tr class="even">
+<td><strong>QSO</strong></td>
+<td>A contact between two stations.</td>
+</tr>
+<tr class="odd">
+<td><strong>Reflector</strong></td>
+<td>An internet server that passes voice between everyone linked to it.</td>
+</tr>
+<tr class="even">
+<td><strong>YSF</strong></td>
+<td>Yaesu System Fusion.</td>
+</tr>
+</tbody>
+</table>
+
+</body></html>

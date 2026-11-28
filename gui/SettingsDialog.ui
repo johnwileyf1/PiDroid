@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SettingsDialog</class>
+ <widget class="QDialog" name="SettingsDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>500</width>
+    <height>400</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>PiDroid Settings</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QTabWidget" name="tabWidget">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="tabGeneral">
+      <attribute name="title">
+       <string>General</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayoutGeneral">
+       <item row="0" column="0">
+        <widget class="QLabel" name="lblCallsign">
+         <property name="text"><string>Callsign:</string></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="txtCallsign"/>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblReflector">
+         <property name="text"><string>Reflector List:</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QComboBox" name="cmbReflector">
+         <property name="editable"><bool>true</bool></property>
+         <property name="insertPolicy"><enum>QComboBox::NoInsert</enum></property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblHost">
+         <property name="text"><string>Reflector Host:</string></property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="txtHost">
+         <property name="placeholderText"><string>IP address or DNS hostname</string></property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="lblPort">
+         <property name="text"><string>Port:</string></property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QSpinBox" name="spinPort">
+         <property name="minimum"><number>1</number></property>
+         <property name="maximum"><number>65535</number></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabAudio">
+      <attribute name="title">
+       <string>Audio</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayoutAudioSimple">
+       <item row="0" column="0" colspan="2">
+        <widget class="QLabel" name="lblAudioHint">
+         <property name="text"><string>Select your microphone and headset/speaker. Choose &quot;(system default)&quot; to use your system audio settings.</string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblSimpleInput">
+         <property name="text"><string>Microphone:</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <layout class="QHBoxLayout" name="hboxInputRow">
+         <item>
+          <widget class="QComboBox" name="cmbSimpleInput"/>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnAdvancedInput">
+           <property name="text"><string>Advanced...</string></property>
+           <property name="maximumWidth"><number>110</number></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblSimpleOutput">
+         <property name="text"><string>Speaker / Headset:</string></property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <layout class="QHBoxLayout" name="hboxOutputRow">
+         <item>
+          <widget class="QComboBox" name="cmbSimpleOutput"/>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnAdvancedOutput">
+           <property name="text"><string>Advanced...</string></property>
+           <property name="maximumWidth"><number>110</number></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="3" column="0" colspan="2">
+        <widget class="QCheckBox" name="chkUseAlc">
+         <property name="text"><string>Use Automatic Level Control - ALC (Recommended)</string></property>
+         <property name="checked"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="lblSimpleInputVol">
+         <property name="text"><string>Input Volume:</string></property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <layout class="QHBoxLayout" name="hboxSimpleInputVol">
+         <item>
+          <widget class="QSlider" name="sliderSimpleInputVol">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="minimum"><number>0</number></property>
+           <property name="maximum"><number>100</number></property>
+           <property name="value"><number>80</number></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblSimpleInputVolVal">
+           <property name="minimumSize"><size><width>35</width><height>0</height></size></property>
+           <property name="text"><string>80%</string></property>
+           <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="lblSimpleOutputVol">
+         <property name="text"><string>Output Volume:</string></property>
+        </widget>
+       </item>
+       <item row="5" column="1">
+        <layout class="QHBoxLayout" name="hboxSimpleOutputVol">
+         <item>
+          <widget class="QSlider" name="sliderSimpleOutputVol">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="minimum"><number>0</number></property>
+           <property name="maximum"><number>100</number></property>
+           <property name="value"><number>80</number></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblSimpleOutputVolVal">
+           <property name="minimumSize"><size><width>35</width><height>0</height></size></property>
+           <property name="text"><string>80%</string></property>
+           <property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabYSF">
+      <attribute name="title">
+       <string>YSF</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayoutYSF">
+       <item row="0" column="0">
+        <widget class="QLabel" name="lblDefaultHost">
+         <property name="text"><string>Default Reflector Host:</string></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="txtDefaultHost">
+         <property name="placeholderText"><string>IP address or DNS hostname</string></property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblDefaultPort">
+         <property name="text"><string>Default Port:</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QSpinBox" name="spinDefaultPort">
+         <property name="minimum"><number>1</number></property>
+         <property name="maximum"><number>65535</number></property>
+         <property name="value"><number>42000</number></property>
+        </widget>
+       </item>
+       <item row="2" column="0" colspan="2">
+        <widget class="QCheckBox" name="chkEnableAtStart">
+         <property name="text"><string>Enable at Start</string></property>
+        </widget>
+       </item>
+       <item row="3" column="0" colspan="2">
+        <spacer name="verticalSpacerYSF">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="orientation"><enum>Qt::Horizontal</enum></property>
+     <property name="standardButtons"><set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

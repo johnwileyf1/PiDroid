@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>980</width><height>780</height></rect></property>
+  <property name="minimumSize"><size><width>900</width><height>0</height></size></property>
+  <property name="windowTitle"><string>PiDroid</string></property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="rootLayout">
+    <property name="spacing"><number>12</number></property>
+    <property name="leftMargin"><number>14</number></property>
+    <property name="topMargin"><number>14</number></property>
+    <property name="rightMargin"><number>14</number></property>
+    <property name="bottomMargin"><number>14</number></property>
+    <item>
+     <widget class="QFrame" name="headerPanel">
+      <property name="panel" stdset="0"><bool>true</bool></property>
+      <layout class="QHBoxLayout" name="headerLayout">
+       <property name="spacing"><number>16</number></property>
+       <item>
+        <widget class="QWidget" name="logoHost">
+         <layout class="QHBoxLayout" name="logoLayout">
+          <property name="leftMargin"><number>0</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>0</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="headerSpacer">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+        </spacer>
+       </item>
+       <item>
+        <layout class="QVBoxLayout" name="infoColumn">
+         <item><widget class="QLabel" name="lblConnectionInfo"><property name="text"><string>Connection: --</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QWidget" name="lightHost">
+         <layout class="QVBoxLayout" name="lightLayout">
+          <property name="leftMargin"><number>0</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>0</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QFrame" name="reflectorPanel">
+      <property name="panel" stdset="0"><bool>true</bool></property>
+      <layout class="QHBoxLayout" name="reflectorLayout" stretch="0,1,0,0">
+       <property name="spacing"><number>12</number></property>
+       <item><widget class="QLabel" name="lblReflectorTitle"><property name="role" stdset="0"><string>title</string></property><property name="text"><string>REFLECTOR</string></property></widget></item>
+       <item>
+        <widget class="QComboBox" name="cmbReflector">
+         <property name="editable"><bool>true</bool></property>
+         <property name="insertPolicy"><enum>QComboBox::NoInsert</enum></property>
+        </widget>
+       </item>
+       <item><widget class="QPushButton" name="btnConnect"><property name="text"><string>Link</string></property></widget></item>
+       <item><widget class="QPushButton" name="btnDisconnect"><property name="text"><string>Unlink</string></property></widget></item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="bodyLayout" stretch="3,2">
+      <property name="spacing"><number>12</number></property>
+      <item>
+       <layout class="QVBoxLayout" name="leftColumn">
+        <property name="spacing"><number>12</number></property>
+        <item>
+         <widget class="QFrame" name="dialPanel">
+          <property name="panel" stdset="0"><bool>true</bool></property>
+          <layout class="QVBoxLayout" name="dialPanelLayout">
+           <item><widget class="QLabel" name="lblDialTitle"><property name="role" stdset="0"><string>title</string></property><property name="text"><string>AUDIO LEVEL</string></property></widget></item>
+           <item>
+            <widget class="QWidget" name="meterHost">
+             <property name="minimumSize"><size><width>300</width><height>210</height></size></property>
+             <layout class="QVBoxLayout" name="meterLayout">
+              <property name="leftMargin"><number>0</number></property>
+              <property name="topMargin"><number>0</number></property>
+              <property name="rightMargin"><number>0</number></property>
+              <property name="bottomMargin"><number>0</number></property>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="statusRow">
+             <item><widget class="QLabel" name="lblTx"><property name="text"><string>TX: idle</string></property></widget></item>
+             <item><widget class="QLabel" name="lblRx"><property name="text"><string>RX: idle</string></property></widget></item>
+             <item><widget class="QLabel" name="lblAlcGain"><property name="text"><string>ALC: --</string></property></widget></item>
+             <item><widget class="QCheckBox" name="chkMute"><property name="text"><string>Mute speaker</string></property><property name="toolTip"><string>Silence received audio. Does not affect transmit or the level meter.</string></property></widget></item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="callPanel">
+          <property name="panel" stdset="0"><bool>true</bool></property>
+          <layout class="QVBoxLayout" name="callPanelLayout">
+           <item><widget class="QLabel" name="lblCallTitle"><property name="role" stdset="0"><string>title</string></property><property name="text"><string>CURRENT CALL</string></property></widget></item>
+           <item><widget class="QLabel" name="lblCallInfo"><property name="role" stdset="0"><string>big</string></property><property name="text"><string>Call: --</string></property></widget></item>
+          </layout>
+         </widget>
+        </item>
+        <item><widget class="QPushButton" name="btnPtt"><property name="text"><string>PTT</string></property></widget></item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QFrame" name="lastHeardPanel">
+        <property name="panel" stdset="0"><bool>true</bool></property>
+        <layout class="QVBoxLayout" name="lastHeardPanelLayout">
+         <item><widget class="QLabel" name="lblLastHeardTitle"><property name="role" stdset="0"><string>title</string></property><property name="text"><string>LAST HEARD (UTC)</string></property></widget></item>
+         <item>
+          <widget class="QWidget" name="lastHeardHost">
+           <layout class="QVBoxLayout" name="lastHeardLayout">
+            <property name="leftMargin"><number>0</number></property>
+            <property name="topMargin"><number>0</number></property>
+            <property name="rightMargin"><number>0</number></property>
+            <property name="bottomMargin"><number>0</number></property>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="footerLayout">
+      <item><widget class="QPushButton" name="btnToggleLog"><property name="checkable"><bool>true</bool></property><property name="text"><string>Show log</string></property></widget></item>
+      <item><widget class="QPushButton" name="btnSettings"><property name="text"><string>Settings</string></property></widget></item>
+      <item><widget class="QPushButton" name="btnHelp"><property name="text"><string>Help</string></property></widget></item>
+      <item><widget class="QPushButton" name="btnQsoLog"><property name="text"><string>QSO Log</string></property></widget></item>
+      <item>
+       <spacer name="footerSpacer">
+        <property name="orientation"><enum>Qt::Horizontal</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+       </spacer>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTextEdit" name="txtLog">
+      <property name="visible"><bool>false</bool></property>
+      <property name="readOnly"><bool>true</bool></property>
+      <property name="maximumSize"><size><width>16777215</width><height>180</height></size></property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
