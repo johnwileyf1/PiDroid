@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(PiDroid VERSION 1.0)
+project(PiDroid VERSION 2.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -51,7 +51,14 @@ set(HEADERS
     include/core/TxSession.h
     include/core/RxSession.h
     include/core/DoHResolver.h
+    include/core/DmrDirectory.h
+    include/core/QsoLogStore.h
+    include/core/DmrTalkgroups.h
+    include/core/ModeNetwork.h
+    include/dmr/DmrNetwork.h
+    include/dmr/DmrModeFramer.h
     include/ysf/YSFNetwork.h
+    include/ysf/YsfModeNetwork.h
     include/ysf/YsfReflectorList.h
     include/vocoder/AMBEHardwareModule.h
     include/vocoder/AMBEVocoder.h
@@ -68,13 +75,20 @@ set(SOURCES
     src/gui/DialMeter.cpp
     src/gui/LastHeardWidget.cpp
     gui/MainWindow.ui
+    gui/talkgroups.qrc
     gui/SettingsDialog.ui
     src/core/PipelineController.cpp
     src/core/TxSession.cpp
     src/core/RxSession.cpp
     src/core/DoHResolver.cpp
+    src/core/DmrDirectory.cpp
+    src/core/QsoLogStore.cpp
+    src/core/DmrTalkgroups.cpp
+    src/dmr/DmrNetwork.cpp
     src/utils/Logger.cpp
     src/ysf/YSFNetwork.cpp
+    src/ysf/YsfModeNetwork.cpp
+    src/ysf/YsfModeFramer.cpp
     src/ysf/YsfReflectorList.cpp
     src/ysf/YSFUtils.cpp
     src/ysf/YSFFrameBuilder.cpp

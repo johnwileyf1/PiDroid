@@ -3,6 +3,7 @@
 // Part of PiDroid: https://github.com/johnwileyf1/PiDroid. See COPYING; NO WARRANTY.
 
 #include "app/Version.h"
+#include "app/PiPaths.h"
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -47,18 +48,15 @@ void piMessageFilter(QtMsgType type, const QMessageLogContext &ctx, const QStrin
         if (type == QtFatalMsg) std::abort();
     }
 }
-// Log lives in ~/.local/share/pidroid/pidroid.log (not the current
-// directory). The previous run's log is kept as pidroid.log.1. If the
-// directory cannot be made, use ./pidroid.log; Logger also falls back
-// to that name if the chosen file cannot be opened.
+// Log lives in PiPaths::logDir() (~/.local/share/pidroid on a normal run,
+// <PIDROID_HOME>/logs in a dev run), not the current directory. The
+// previous run's log is kept as pidroid.log.1. If the directory cannot be
+// made, use ./pidroid.log; Logger also falls back to that name if the
+// chosen file cannot be opened.
 QString piPrepareLogPath()
 {
-    const QString base =
-        QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-    if (base.isEmpty())
-        return QStringLiteral("pidroid.log");
-    const QString dir = base + QStringLiteral("/pidroid");
-    if (!QDir().mkpath(dir))
+    const QString dir = PiDroid::PiPaths::logDir();
+    if (dir.isEmpty() || !QDir().mkpath(dir))
         return QStringLiteral("pidroid.log");
     const QString path = dir + QStringLiteral("/pidroid.log");
     if (QFileInfo(path).size() > 0) {

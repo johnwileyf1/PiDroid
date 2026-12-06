@@ -7,12 +7,12 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$(dirname "$HERE")"
 SRC_BASE="$(dirname "$SRC")"
-NAME="$(basename "$SRC")"            # e.g. v0.6P
+NAME="$(basename "$SRC")"            # e.g. v2.0
 VER="${NAME#v}"
 OUT="$HERE/dist/pidroid_v${VER}_package"
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-case "$NAME" in v[0-9]*) ;; *) die "Run this from <tree>/release/ inside a folder named like v0.6P (found $NAME)";; esac
+case "$NAME" in v[0-9]*) ;; *) die "Run this from <tree>/release/ inside a folder named like v2.0 (found $NAME)";; esac
 [ -f "$SRC/CMakeLists.txt" ] || die "No CMakeLists.txt in $SRC"
 for f in pidroid_setup.sh README.txt NOTICE.txt; do
     [ -f "$HERE/$f" ] || die "$f missing in $HERE"
@@ -26,7 +26,7 @@ grep -q "v$VER" "$HERE/README.txt" || die "README.txt does not mention v$VER"
 rm -rf "$OUT"; mkdir -p "$OUT" || die "Cannot create $OUT"
 echo "Packing source from $SRC ..."
 tar cf "$OUT/pidroid_v$VER.tar" -C "$SRC_BASE" \
-    --exclude="$NAME/build" --exclude="$NAME/release" \
+    --exclude="$NAME/build" --exclude="$NAME/tests/_build" --exclude="$NAME/release" \
     --exclude='*.bak*' --exclude='*.orig' --exclude='*.log' --exclude='*~' \
     --exclude='patch_*.py' --exclude='trim*.py' --exclude='*.pre-*' \
     --exclude="$NAME/build_output.txt" --exclude='*.png' --exclude='.git' \
@@ -70,4 +70,4 @@ echo "Package ready:"
 ls -lh "$PKG" | sed 's/^/  /'
 echo "  sha256 $(sha256sum "$PKG" | cut -c1-12)"
 echo ""
-echo "Send Roger that one file. He unpacks it and runs: ./pidroid_setup.sh"
+echo "Give people that one file. They unpack it and run: ./pidroid_setup.sh"

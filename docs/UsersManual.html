@@ -32,7 +32,7 @@
 </tr>
 <tr class="even">
 <td>6</td>
-<td>Linking to a reflector</td>
+<td>Linking: YSF reflectors and DMR talkgroups</td>
 </tr>
 <tr class="odd">
 <td>7</td>
@@ -40,11 +40,11 @@
 </tr>
 <tr class="even">
 <td>8</td>
-<td>Receiving</td>
+<td>Receiving and Last Heard</td>
 </tr>
 <tr class="odd">
 <td>9</td>
-<td>The QSO Log</td>
+<td>Logging contacts and the QSO Log</td>
 </tr>
 <tr class="even">
 <td>10</td>
@@ -72,7 +72,7 @@
 </tr>
 <tr class="even">
 <td>16</td>
-<td>Licence and credits</td>
+<td>Licence, credits and privacy</td>
 </tr>
 <tr class="odd">
 <td>A</td>
@@ -86,13 +86,17 @@
 </table>
 <h1 id="about-pidroid">1. About PiDroid</h1>
 <h2 id="what-pidroid-does">1.1 What PiDroid does</h2>
-<p>PiDroid is a <strong>YSF (Yaesu System Fusion) digital voice client</strong> for the Raspberry Pi. It lets you talk with other amateur radio operators over the internet, using your own headset.</p>
-<p>It connects to a <strong>reflector</strong>, an internet server that passes voice between everyone linked to it. Stations on the same reflector hear each other, whether they are on a PC, a phone, or a radio through a hotspot or repeater.</p>
-<p>PiDroid uses a <strong>DVStick30</strong> (a small USB device) to convert your voice to the digital form that YSF uses, and to convert received audio back to sound.</p>
+<p>PiDroid is a <strong>YSF (Yaesu System Fusion) and DMR (BrandMeister) digital voice client</strong> for the Raspberry Pi and other Linux computers. It lets you talk with other amateur radio operators over the internet, using your own headset.</p>
+<ul>
+<li>In <strong>YSF</strong> mode it connects to a <strong>reflector</strong>, an internet server that passes voice between everyone linked to it. Stations on the same reflector hear each other, whether they are on a PC, a phone, or a radio through a hotspot or repeater.</li>
+<li>In <strong>DMR</strong> mode it logs in to a <strong>BrandMeister master server</strong> and listens to and talks on a <strong>talkgroup</strong>, the same way a DMR radio does through a hotspot or repeater.</li>
+</ul>
+<p>PiDroid uses a <strong>DVStick30</strong> (a small USB device) to convert your voice to the digital form that YSF and DMR use, and to convert received audio back to sound.</p>
 <h2 id="what-pidroid-is-not">1.2 What PiDroid is not</h2>
 <ul>
 <li>It is <strong>not a radio.</strong> It does not transmit on the air by itself. It puts your voice on the internet.</li>
-<li>It supports <strong>YSF only.</strong> There is no DMR, D-STAR or FCS room support in this version.</li>
+<li>It supports <strong>YSF and DMR (BrandMeister)</strong>. <strong>D-STAR</strong> and <strong>FCS rooms</strong> are <strong>not yet available in PiDroid v2.0</strong>. The D-STAR button is greyed out.</li>
+<li>It is <strong>not a hotspot.</strong> PiDroid uses BrandMeister’s terminal protocol, which is meant for software with no radio of its own. BrandMeister’s own rules apply to your use of the network.</li>
 <li>It needs the <strong>DVStick30</strong>. There is no software voice encoder.</li>
 <li>It is <strong>not a certified emergency communications system</strong>.</li>
 </ul>
@@ -100,7 +104,7 @@
 <blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
 <p>PiDroid is amateur radio software written by hams for hams. It is <strong>not</strong> a certified, tested or warranted emergency communications system. If you use it for emergency or served-agency work, you are responsible for checking that it meets your agency’s own requirements, and for having another way to communicate. It comes with <strong>no warranty of any kind</strong>.</p>
 </td></tr></table></blockquote>
-<p>You must hold a valid amateur radio licence to transmit with PiDroid. You are responsible for following the rules of your licence and of the reflector you use.</p>
+<p>You must hold a valid amateur radio licence to transmit with PiDroid. You are responsible for following the rules of your licence, of the reflector or talkgroup you use, and of BrandMeister.</p>
 <h1 id="what-you-need">2. What you need</h1>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
@@ -113,7 +117,7 @@
 <tbody>
 <tr class="odd">
 <td>A computer</td>
-<td>A Raspberry Pi 4, 400, 5 or 500 running Raspberry Pi OS with the desktop (Debian 12 or 13). A PC running Ubuntu 22.04 or 24.04 also works. A desktop session is required.</td>
+<td>PiDroid was built for the Raspberry Pi (4, 400, 5 or 500) running Raspberry Pi OS with the desktop (Debian 12 or 13), and it also runs on a PC running Ubuntu 22.04 or 24.04. Those are the systems it has been tested on. Other Debian-based Linux systems should work with the installer. On any other Linux system you can build PiDroid from the source: it needs Qt 5 and CMake. A desktop session is required.</td>
 </tr>
 <tr class="even">
 <td>A DVStick30</td>
@@ -125,14 +129,51 @@
 </tr>
 <tr class="even">
 <td>An internet connection</td>
-<td>Wi-Fi or Ethernet. PiDroid uses ordinary outgoing internet traffic, so you normally do not need to change your router.</td>
+<td>Wi-Fi or Ethernet. PiDroid uses ordinary outgoing internet traffic, so you normally do not need to change your router. A wired connection gives the best DMR audio.</td>
 </tr>
 <tr class="odd">
 <td>Your callsign</td>
 <td>Entered in Settings.</td>
 </tr>
+<tr class="even">
+<td>For DMR: a DMR ID</td>
+<td>Registered for your callsign at RadioID.net (section 2.1).</td>
+</tr>
+<tr class="odd">
+<td>For DMR: a BrandMeister password</td>
+<td>The <strong>hotspot security password</strong> of your BrandMeister account (section 2.1).</td>
+</tr>
 </tbody>
 </table>
+<h2 id="getting-a-dmr-id-and-a-brandmeister-password">2.1 Getting a DMR ID and a BrandMeister password</h2>
+<p>You need this only for DMR. YSF needs none of it. You do it once, from any web browser, and it is best to start a day or two ahead, because a person checks each step.</p>
+<p><strong>Step A. Get a DMR ID at RadioID.net</strong></p>
+<ol type="1">
+<li>Go to <strong>radioid.net</strong> and create an account (<strong>Register</strong>).</li>
+<li>Apply for a DMR ID with your callsign. RadioID.net checks that your amateur licence is genuine, and may ask for a copy of it. A person does the check, so it is not instant.</li>
+<li>When it is approved, your RadioID.net account shows your DMR ID, a seven-digit number. In the United States it starts with <strong>3</strong>. If you have an older US ID that starts with <strong>1</strong>, ask RadioID.net support to replace it with one that starts with <strong>3</strong>.</li>
+<li>Keep the email address on your RadioID.net account up to date. RadioID.net now emails you once a year to ask you to confirm your ID. If you do not answer, the ID is turned off.</li>
+</ol>
+<p><strong>Step B. Create a BrandMeister account</strong></p>
+<ol type="1">
+<li>Wait a few minutes after your DMR ID is issued, so that BrandMeister can receive it.</li>
+<li>Go to <strong>brandmeister.network</strong> and click <strong>Register</strong> at the top right. Choose a personal user account and fill in the form with your callsign, your DMR ID and your email address.</li>
+<li>Click the link in the confirmation email. A BrandMeister volunteer then reviews your account and switches it on. This can take a day or two, and you are told by email.</li>
+</ol>
+<p><strong>Step C. Set your hotspot security password</strong></p>
+<ol type="1">
+<li>Log in at <strong>brandmeister.network</strong>.</li>
+<li>Click your <strong>callsign</strong> at the top right, then <strong>SelfCare</strong>.</li>
+<li>At the bottom of the page, tick <strong>Hotspot Security</strong>. A password box appears. Type a password of your own choosing and click <strong>Save</strong>.</li>
+<li>Enter your DMR ID and this password on PiDroid’s DMR tab (section 10.4).</li>
+</ol>
+<p>Three things to know:</p>
+<ul>
+<li>The hotspot security password is <strong>not</strong> the password you log in to the BrandMeister website with. PiDroid needs the hotspot one. It is case sensitive.</li>
+<li>If you have more than one DMR ID, the password is set for each ID separately.</li>
+<li>PiDroid keeps the password in its settings file as plain text (section 10.4), so choose one you use nowhere else.</li>
+</ul>
+<p>The web sites change their screens from time to time. If what you see differs, the BrandMeister help pages at <strong>help.brandmeister.network</strong> and the RadioID.net support page have the current steps.</p>
 <h1 id="installing-and-updating">3. Installing and updating</h1>
 <h2 id="installing">3.1 Installing</h2>
 <p>PiDroid comes as a package containing an installer script. The <strong>README.txt</strong> in the package has the exact steps. In short:</p>
@@ -140,26 +181,30 @@
 <li>Unpack the package.</li>
 <li>Open a terminal in the unpacked folder and run <code>./pidroid_setup.sh</code>.</li>
 <li>Answer the questions. The installer asks for your callsign and for your password (to install the programs PiDroid needs).</li>
-<li>Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi.</li>
+<li>Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi, and less on a faster PC.</li>
 <li>If the installer says to log out and back in, do so. This gives you permission to use the DVStick30.</li>
 </ol>
-<p>The installer puts PiDroid in <code>~/dev/pidroid/v1.0</code> and adds a <strong>PiDroid</strong> entry to your menu.</p>
+<p>The installer puts PiDroid in <code>~/dev/pidroid/v2.0</code> and adds a <strong>PiDroid</strong> entry to your menu.</p>
 <h2 id="updating">3.2 Updating</h2>
-<p>Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to <strong>move the old copy aside</strong>. Answer <strong>y</strong>. Your old copy is kept with a name ending in <code>.bak.&lt;date&gt;</code>, and your settings are kept.</p>
+<p>Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to <strong>move the old copy aside</strong>. Answer <strong>y</strong>. Your old copy is kept with a name ending in <code>.bak.&lt;date&gt;</code>. Your settings and your QSO log are kept, because they live in your home folder and not in the program folder.</p>
+<p>If you used PiDroid 1.0, version 2.0 installs beside it in its own folder and uses the same settings file, so your callsign and YSF settings carry over. Contacts that version 1.0 logged appear in the QSO Log marked <strong>heard</strong>.</p>
 <h1 id="first-start">4. First start</h1>
 <p>Start PiDroid from the menu (search for <strong>PiDroid</strong>), or in a terminal:</p>
-<pre><code>~/dev/pidroid/v1.0/run_pidroid.sh</code></pre>
+<pre><code>~/dev/pidroid/v2.0/run_pidroid.sh</code></pre>
+<p>The first time, the <strong>Settings</strong> window opens by itself. PiDroid has no built-in callsign, reflector, DMR ID or password, so nothing is filled in.</p>
 <ol type="1">
-<li>Click <strong>Settings</strong> and enter your callsign on the <strong>General</strong> tab. PiDroid will not link until a callsign is set.</li>
+<li>On the <strong>General</strong> tab, enter your callsign. PiDroid will not link until a callsign is set.</li>
+<li>Next to <strong>Start in</strong>, choose the mode PiDroid opens in (see section 10.1).</li>
 <li>On the <strong>Audio</strong> tab, leave both devices on <strong>(system default)</strong>, or choose your headset.</li>
+<li>For DMR, open the <strong>DMR</strong> tab and enter your DMR ID and password (section 10.4).</li>
 <li>Click <strong>OK</strong>.</li>
-<li>Choose a reflector and click <strong>Link</strong>. Chapter 6 explains how.</li>
+<li>Choose a reflector or talkgroup and click <strong>Link</strong>. Chapter 6 explains how.</li>
 </ol>
-<p>The Quick Start Guide walks through a first test on the Parrot reflector.</p>
+<p>The Quick Start Guide walks through a first test on the Parrot.</p>
 <h1 id="a-tour-of-the-main-window">5. A tour of the main window</h1>
 
-<img src="images/main_tour.png" width="549" alt="Figure 5.1. The main window, with each part numbered." />
-<p><i>Figure 5.1. The main window, with each part numbered.</i></p>
+<img src="images/main_tour.png" width="549" alt="Figure 5.1. The main window in YSF mode, with each part numbered." />
+<p><i>Figure 5.1. The main window in YSF mode, with each part numbered.</i></p>
 
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
@@ -174,12 +219,12 @@
 <tr class="odd">
 <td>1</td>
 <td><strong>Connection</strong> line</td>
-<td>Shows the reflector address, and the local port PiDroid is using, once you are linked. Shows <code>Connection: --</code> when you are not.</td>
+<td>Shows the reflector or master address, and the local port PiDroid is using, once you are linked. Shows <code>Connection: --</code> when you are not.</td>
 </tr>
 <tr class="even">
 <td>2</td>
 <td><strong>Status lights</strong></td>
-<td>The top light shows the link to the reflector. The bottom light shows the DVStick30. See Chapter 11.</td>
+<td>The top light shows the link to the reflector or master. The bottom light shows the DVStick30. See Chapter 11.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
@@ -244,13 +289,54 @@
 <tr class="odd">
 <td>15</td>
 <td><strong>QSO Log</strong></td>
-<td>Opens the list of stations PiDroid has heard (Chapter 9).</td>
+<td>Opens your log of confirmed contacts (Chapter 9).</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td><strong>Mode buttons</strong></td>
+<td><strong>YSF</strong> and <strong>DMR</strong> switch mode. <strong>D-STAR</strong> is greyed out: it is not yet available in PiDroid v2.0. The current mode is also shown as a badge at the top.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-main-window-in-dmr-mode">5.1 The main window in DMR mode</h2>
+
+<img src="images/main_dmr.png" width="549" alt="Figure 5.2. The main window in DMR mode." />
+<p><i>Figure 5.2. The main window in DMR mode.</i></p>
+
+<p>In DMR mode the <strong>Reflector</strong> box is replaced by these:</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Part</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Master</strong></td>
+<td>The BrandMeister master you set in Settings. Change it there, not here.</td>
+</tr>
+<tr class="even">
+<td><strong>TG</strong> box</td>
+<td>The talkgroup. Pick one from the list, or type its number or part of its name (for example <code>Texas</code>) and press Enter.</td>
+</tr>
+<tr class="odd">
+<td><strong>Update</strong> button (the circular arrow)</td>
+<td>Updates the list of talkgroup names from BrandMeister now. PiDroid also does this by itself about once a week.</td>
+</tr>
+<tr class="even">
+<td><strong>Link</strong> / <strong>Unlink</strong></td>
+<td>Log in to the master, and log out.</td>
 </tr>
 </tbody>
 </table>
 <p>If PiDroid has a problem with your microphone or speaker, a red or amber message appears along the bottom of the window. Chapter 11 lists the messages.</p>
-<h1 id="linking-to-a-reflector">6. Linking to a reflector</h1>
-<h2 id="choosing-a-reflector">6.1 Choosing a reflector</h2>
+<h1 id="linking-ysf-reflectors-and-dmr-talkgroups">6. Linking: YSF reflectors and DMR talkgroups</h1>
+<h2 id="switching-mode">6.1 Switching mode</h2>
+<p>Click <strong>YSF</strong> or <strong>DMR</strong> at the bottom of the window. If you are linked, PiDroid asks <strong>Unlink and switch?</strong> first. To switch to DMR you need your DMR ID entered in Settings.</p>
+<p>If you set <strong>Start in</strong> to <strong>Ask me each time</strong>, PiDroid asks which mode to use every time it starts. Tick <strong>Don’t ask again</strong> in that box to make it remember your choice. The <strong>Start in</strong> setting brings the question back.</p>
+<h2 id="ysf-choosing-a-reflector">6.2 YSF: choosing a reflector</h2>
 <p>PiDroid keeps a list of YSF reflectors. It downloads the list from the internet and keeps a copy, so it is available even when you are offline. The box shows <strong>Downloading reflector list…</strong> until the list is ready.</p>
 <ul>
 <li>Click the arrow to scroll the list, or</li>
@@ -260,15 +346,20 @@
 <blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
 <p><strong>Test first.</strong> The <strong>Parrot</strong> reflector (US-PA Parrot, 22022) plays your own voice back to you. Use it to check your headset without calling anyone.</p>
 </td></tr></table></blockquote>
-<p>The default reflector is <strong>US-XLX979 (87708)</strong>.</p>
-<h2 id="linking">6.2 Linking</h2>
 <p>Click <strong>Link</strong>. The top status light shows <strong>Connecting…</strong> and then green <strong>Connected</strong>. If the reflector does not answer within about 8 seconds, it shows <strong>No reply from reflector</strong>.</p>
-<h2 id="changing-reflector">6.3 Changing reflector</h2>
 <p>The Reflector box is locked while you are linked. To change: click <strong>Unlink</strong>, choose the new reflector, then click <strong>Link</strong>.</p>
-<h2 id="entering-a-reflector-by-hand">6.4 Entering a reflector by hand</h2>
 <p>If the reflector you want is not in the list, open <strong>Settings</strong>, <strong>General</strong> tab. Type its address in <strong>Reflector Host</strong> and its number in <strong>Port</strong>. YSF reflectors normally use port 42000.</p>
-<h2 id="linking-automatically-at-start">6.5 Linking automatically at start</h2>
-<p>On the <strong>YSF</strong> tab in Settings, tick <strong>Enable at Start</strong>. PiDroid then links to the <strong>Default Reflector Host</strong> and <strong>Default Port</strong> each time it starts.</p>
+<p>To link automatically at start, tick <strong>Enable at Start</strong> on the <strong>YSF</strong> tab in Settings. PiDroid then links to the <strong>Default Reflector Host</strong> and <strong>Default Port</strong> each time it starts in YSF mode.</p>
+<h2 id="dmr-logging-in-and-choosing-a-talkgroup">6.3 DMR: logging in and choosing a talkgroup</h2>
+<p>Before you can log in, open <strong>Settings</strong>, <strong>DMR</strong> tab, and enter your <strong>DMR ID</strong> and your <strong>BrandMeister password</strong> (section 10.4). Choose the <strong>master</strong> for your region. The master shown in a new installation, 3102, is <strong>only an example</strong>.</p>
+<p>Click <strong>Link</strong>. PiDroid logs in to the master. The top light shows <strong>Connecting…</strong> and then green <strong>Connected</strong>. If the master does not answer, it shows <strong>No reply from master</strong>.</p>
+<p>The <strong>TG</strong> box offers a few favourites first (91 Worldwide, 93 North America, 3100 USA, 3148 Texas, 310 TAC 310, 9 Local and the Parrot), then the whole BrandMeister list. You can also type any talkgroup number.</p>
+<ul>
+<li>While you are logged in, changing the talkgroup logs out and back in on the new one.</li>
+<li><strong>Talkgroup 0</strong> means no talkgroup. You hear only the <strong>static talkgroups</strong> set on your BrandMeister account, and PiDroid will not let you transmit (<strong>Pick a talkgroup (not 0) in the TG box to transmit</strong>).</li>
+<li><strong>9990 Parrot (private call)</strong> plays your own voice back to you. Use it to test your audio without bothering anyone.</li>
+</ul>
+<p>To log in automatically at start, tick <strong>Connect at start</strong> on the <strong>DMR</strong> tab. PiDroid then logs in as soon as it starts in DMR mode.</p>
 <h1 id="transmitting">7. Transmitting</h1>
 
 <img src="images/main_linked.png" width="507" alt="Figure 7.1. Linked and ready." />
@@ -277,42 +368,132 @@
 <h2 id="keying-up">7.1 Keying up</h2>
 <p>Hold down <strong>PTT</strong> with the mouse, or <strong>hold the space bar</strong>. Speak after you hear the short <strong>beep</strong>. Release to stop.</p>
 <ul>
-<li><strong>PTT only works while you are linked.</strong></li>
+<li><strong>PTT only works while you are linked</strong> (logged in, for DMR).</li>
 <li>While you transmit you do not hear other stations.</li>
 <li>Your transmission shows in <strong>Last Heard</strong> in red, with <code>TX</code> in the <strong>To</strong> column.</li>
-<li>PiDroid has <strong>no transmit time limit</strong>. Release PTT when you finish.</li>
+<li>In <strong>YSF</strong> mode PiDroid has <strong>no transmit time limit</strong>. Release PTT when you finish.</li>
+<li>In <strong>DMR</strong> mode a transmission ends by itself after <strong>120 seconds</strong>, with the message <em>Transmit time-out (120 s). Release PTT and key again.</em></li>
 </ul>
-<h2 id="the-space-bar">7.2 The space bar</h2>
-<p>The space bar works as PTT whenever the PiDroid window is active, except while you are typing in a text box (such as the callsign). If the PiDroid window loses focus while you are holding the space bar, PiDroid stops transmitting so it is never left keyed.</p>
-<h2 id="your-voice-level">7.3 Your voice level</h2>
+<h2 id="when-pidroid-will-not-key-up">7.2 When PiDroid will not key up</h2>
+<p>PiDroid shows a short message and does not transmit when:</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Message</th>
+<th bgcolor="#d9eef0">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>The channel is busy: W5ABC is transmitting.</strong></td>
+<td>DMR only. Another station is talking on your talkgroup. Wait until they finish.</td>
+</tr>
+<tr class="even">
+<td><strong>Not logged in to the master yet.</strong></td>
+<td>DMR only. Wait for the green <strong>Connected</strong> light.</td>
+</tr>
+<tr class="odd">
+<td><strong>Pick a talkgroup (not 0) in the TG box to transmit.</strong></td>
+<td>DMR only. Choose a talkgroup.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-space-bar">7.3 The space bar</h2>
+<p>The space bar works as PTT whenever the PiDroid window is active, except while you are typing in a text box (such as the callsign). If the PiDroid window loses focus while you are holding the space bar, PiDroid stops transmitting so it is never left keyed. The buttons on the QSO question bar (section 9.1) do not take the keyboard, so the space bar keeps keying while that bar is showing.</p>
+<h2 id="your-voice-level">7.4 Your voice level</h2>
 <p>While you transmit, the <strong>Audio Level</strong> dial shows your microphone level in dBFS (the scale runs from -60 to 0).</p>
 <ul>
 <li><strong>Good:</strong> normal speech reaches the middle to upper part of the dial, roughly -24 to -12.</li>
 <li><strong>Too quiet:</strong> the needle hardly moves above -48. Received audio will sound grainy. Raise <strong>Input Volume</strong> in Settings, or the microphone volume in the system Sound settings.</li>
 <li><strong>Too loud:</strong> the needle sits in the red and the <strong>CLIP</strong> light flashes. Turn the microphone volume down a little.</li>
 </ul>
-<h2 id="automatic-level-control-alc">7.4 Automatic Level Control (ALC)</h2>
+<h2 id="automatic-level-control-alc">7.5 Automatic Level Control (ALC)</h2>
 <p>PiDroid has an <strong>Automatic Level Control</strong>. It raises quiet voices and lowers loud ones so that you sound at a steady level to everyone. It is on by default. The number next to <strong>ALC:</strong> is the gain it is applying. If that number stays high (above about 10x) while you speak normally, your microphone is too quiet: turn it up.</p>
 <p>You can switch it off with <strong>Use Automatic Level Control</strong> on the <strong>Audio</strong> tab.</p>
-<h1 id="receiving">8. Receiving</h1>
+<h1 id="receiving-and-last-heard">8. Receiving and Last Heard</h1>
 <p>Received voice plays through your headset or speaker. While someone is talking:</p>
 <ul>
 <li><strong>RX:</strong> reads <em>active</em>.</li>
-<li><strong>Current Call</strong> shows who is talking, who they called, and whether the call is to a <em>Group</em> or an <em>Individual</em>.</li>
+<li><strong>Current Call</strong> shows who is talking, who they called, and whether the call is to a <em>Group</em>, an <em>Individual</em> or, in DMR, a <em>Private</em> call.</li>
 <li>The station is added to <strong>Last Heard</strong> in green.</li>
 <li>The dial shows the level of the received audio.</li>
 </ul>
-<p><strong>Mute speaker</strong> silences the audio without leaving the reflector.</p>
-<p>PiDroid holds a small amount of audio in reserve to smooth out irregular internet delivery. This adds a small delay, about a fifth of a second. If your internet connection is poor (for example weak Wi-Fi) the audio can still break up. A wired connection helps.</p>
-<h2 id="last-heard">8.1 Last Heard</h2>
+<p><strong>Mute speaker</strong> silences the audio without leaving the reflector or talkgroup.</p>
+<p>PiDroid holds a small amount of audio in reserve to smooth out irregular internet delivery. This adds a small delay, about a fifth of a second for YSF. For DMR the reserve is set by <strong>Playback Buffer</strong> (section 10.4).</p>
+<h2 id="dmr-audio-and-your-internet-connection">8.1 DMR audio and your internet connection</h2>
+<p>Each DMR audio packet carries 60 milliseconds of speech. If packets are lost on the way to you (some home internet lines lose a few percent at busy times), PiDroid fills short gaps so the audio keeps its timing, but a lot of loss is still audible as choppy audio. If DMR sounds choppy, try a wired connection or a different time of day before changing settings. DMR audio is also carried in a more compressed form than YSF and can sound a little less crisp on some talkers. That is the codec, not a fault in PiDroid.</p>
+<h2 id="last-heard">8.2 Last Heard</h2>
 <p>The <strong>Last Heard</strong> list shows the newest station at the top. Columns are <strong>Time</strong> (UTC), <strong>Callsign</strong>, <strong>To</strong> and <strong>Dur</strong> (minutes:seconds). Green is a station you heard. Red is you.</p>
-<p><strong>Click a callsign</strong> to open that station’s page on QRZ.com in your web browser. Move the mouse over a callsign to see a tip.</p>
-<h1 id="the-qso-log">9. The QSO Log</h1>
+<ul>
+<li>In <strong>DMR</strong> mode, PiDroid looks up each DMR ID on RadioID.net and shows the <strong>callsign and name</strong>. Until the answer comes, the ID is shown. Turn the lookup off with <strong>Look up callsigns online</strong> on the DMR tab. Only the DMR ID is sent.</li>
+<li><strong>Move the mouse over a callsign</strong> to see a tip: the DMR ID and the talker alias (the text some radios send), or a reminder that you can click.</li>
+<li>A small <strong>green check mark</strong> beside a callsign means you have worked that station before (it is in your QSO Log).</li>
+</ul>
+<p><strong>Click a callsign</strong> to open a small menu:</p>
 
-<img src="images/qso_log.png" width="549" alt="Figure 9.1. The QSO Log window." />
-<p><i>Figure 9.1. The QSO Log window.</i></p>
+<img src="images/lh_menu.png" width="338" alt="Figure 8.1. The menu for a callsign in Last Heard (example callsigns)." />
+<p><i>Figure 8.1. The menu for a callsign in Last Heard (example callsigns).</i></p>
 
-<p>Click <strong>QSO Log</strong> to see the stations PiDroid has heard.</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">Menu item</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Look up <em>CALL</em> on QRZ</strong></td>
+<td>Opens that station’s page on QRZ.com in your web browser.</td>
+</tr>
+<tr class="even">
+<td><strong>Log QSO with this station</strong></td>
+<td>Logs a contact with that station (section 9.2). It is greyed out for your own station and shows <strong>Already logged today</strong> if you have already logged them.</td>
+</tr>
+<tr class="odd">
+<td><strong>Previous contacts (n)</strong></td>
+<td>Lists your earlier contacts with that station. It reads <strong>No previous contacts in the log</strong> when there are none.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="logging-contacts-and-the-qso-log">9. Logging contacts and the QSO Log</h1>
+<p><strong>The operator decides.</strong> PiDroid never writes a contact to your log by itself. It asks you, and only <strong>Yes</strong> logs it.</p>
+<h2 id="the-question-bar">9.1 The question bar</h2>
+
+<img src="images/qso_strip.png" width="549" alt="Figure 9.1. The QSO question bar, above the buttons at the bottom of the window." />
+<p><i>Figure 9.1. The QSO question bar, above the buttons at the bottom of the window.</i></p>
+
+<p>When you have talked on the air and another station then finishes speaking, an amber bar appears above the buttons at the bottom of the window:</p>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p><strong>Log QSO with W5ABC (John)?</strong> <strong>[Yes, log it]</strong> <strong>[No]</strong></p>
+</td></tr></table></blockquote>
+<ul>
+<li>The bar <strong>pulses for a few seconds</strong> so you notice it, and then <strong>stays on screen until you answer</strong>. It does not time out.</li>
+<li><strong>Yes, log it</strong> writes the contact to your QSO Log and the bar goes away.</li>
+<li><strong>No</strong> does not log it. PiDroid will not ask about that station again today (UTC).</li>
+<li>PiDroid asks <strong>at most once a day for each station</strong>, so a station that calls you several times does not ask you each time.</li>
+<li>If a newer station comes along while a question is waiting, the newer one replaces it. You can still log the earlier station from the Last Heard menu (section 8.2).</li>
+<li>Switching mode clears a question that is waiting.</li>
+</ul>
+<p>PiDroid asks only when it makes sense. It does <strong>not</strong> ask:</p>
+<ul>
+<li>if you have not transmitted in the last 10 minutes (you were only listening);</li>
+<li>about your own station;</li>
+<li>about the Parrot;</li>
+<li>about a station you have already logged today or already said No to today;</li>
+<li>when the callsign is not yet known (DMR waits for the RadioID answer).</li>
+</ul>
+<p>The contact is logged under your callsign with the name (if known), the date, start time and length in UTC, the reflector or master and talkgroup, and the mode (C4FM for YSF, DMR for DMR).</p>
+<h2 id="logging-a-contact-by-hand">9.2 Logging a contact by hand</h2>
+<p>Click a callsign in Last Heard and choose <strong>Log QSO with this station</strong>, or use <strong>New…</strong> in the QSO Log window to type a contact in yourself.</p>
+<h2 id="the-qso-log-window">9.3 The QSO Log window</h2>
+
+<img src="images/qso_log.png" width="549" alt="Figure 9.2. The QSO Log window." />
+<p><i>Figure 9.2. The QSO Log window.</i></p>
+
+<p>Click <strong>QSO Log</strong> to see your contacts.</p>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
 <th bgcolor="#d9eef0"ead>
@@ -326,17 +507,17 @@
 <tr class="odd">
 <td>1</td>
 <td>Notice</td>
-<td>A reminder: these are stations PiDroid <strong>heard</strong>, not confirmed two-way contacts.</td>
+<td>A reminder that only contacts you confirm are logged, and that no band is recorded.</td>
 </tr>
 <tr class="even">
 <td>2</td>
 <td>List</td>
-<td>One row per station heard, newest first.</td>
+<td>One row per contact, newest first. Double-click a row to edit it.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
 <td>Column headings</td>
-<td>Date (UTC), Start, Dur (s), Callsign, To, Reflector and Mode.</td>
+<td>Date (UTC), Start, Dur (s), Callsign, Name, To, Reflector, Mode and Kind. <strong>Kind</strong> reads <strong>QSO</strong> for a contact you confirmed and <strong>heard</strong> for a record made by PiDroid 1.0, which logged every station it heard.</td>
 </tr>
 <tr class="even">
 <td>4</td>
@@ -345,37 +526,52 @@
 </tr>
 <tr class="odd">
 <td>5</td>
-<td><strong>Remove selected</strong></td>
-<td>Deletes the rows you have selected from the file, after asking you to confirm. Select several rows with the Ctrl or Shift key.</td>
+<td><strong>New…</strong></td>
+<td>Opens a form to add a contact by hand.</td>
 </tr>
 <tr class="even">
 <td>6</td>
+<td><strong>Edit…</strong></td>
+<td>Opens the selected record in the same form.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>Remove selected</strong></td>
+<td>Deletes the rows you have selected, after asking you to confirm. Select several with the Ctrl or Shift key.</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><strong>Select all</strong></td>
+<td>Selects every row.</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td><strong>Clear entire log…</strong></td>
+<td>Empties the log, after asking you to confirm. PiDroid keeps one backup of the old log (<code>qso.adi.bak</code>).</td>
+</tr>
+<tr class="even">
+<td>10</td>
 <td><strong>Show file location</strong></td>
 <td>Opens the folder that holds the file.</td>
 </tr>
 <tr class="odd">
-<td>7</td>
+<td>11</td>
 <td><strong>Close</strong></td>
 <td>Closes the window.</td>
 </tr>
 </tbody>
 </table>
-<h2 id="what-is-recorded">9.1 What is recorded</h2>
-<p>PiDroid adds a record each time a station finishes talking and it was heard for at least half a second. It does <strong>not</strong> record your own transmissions. Each record has the callsign, date and start and end time (UTC), the reflector, who it was called to, and the mode (<code>DIGITALVOICE</code> / <code>C4FM</code>).</p>
-<h2 id="the-log-file">9.2 The log file</h2>
+<h2 id="the-log-file">9.4 The log file</h2>
 <p>The log is a standard <strong>ADIF</strong> file at:</p>
 <pre><code>~/.local/share/pidroid/qso.adi</code></pre>
-<p>Most logging programs can import ADIF.</p>
-<h2 id="before-you-use-it-for-awards-or-lotw">9.3 Before you use it for awards or LoTW</h2>
-<p>PiDroid records stations it <strong>heard</strong>. It does not know whether you worked them. Before you submit anything to LoTW or another award programme:</p>
-<ul>
-<li>Remove every row for a station you did not actually work. Use <strong>Remove selected</strong>.</li>
-<li>A reflector link has no radio band, so <strong>no band is recorded</strong>. Add the band in the TQSL editor or in your logging program before you sign.</li>
-</ul>
-<h2 id="turning-logging-off">9.4 Turning logging off</h2>
-<p>To stop PiDroid writing the log, see Chapter 14.</p>
+<p>Most logging programs can import ADIF. PiDroid writes plain ASCII text, so accents in names are simplified.</p>
+<p>If PiDroid finds the file damaged (for example it was edited by hand and cut off), it <strong>sets the file aside</strong> under a new name (<code>qso.adi.damaged_&lt;date&gt;_&lt;time&gt;</code>), starts a new log with every record it could read, and tells you in the question bar and in <code>pidroid.log</code>. It never overwrites an earlier set-aside file.</p>
+<h2 id="before-you-use-it-for-awards-or-lotw">9.5 Before you use it for awards or LoTW</h2>
+<p>A reflector or talkgroup link has no radio band, so <strong>no band is recorded</strong>. Add the band in the TQSL editor or in your logging program before you sign. Also check that each contact really was a two-way contact before you submit it.</p>
+<h2 id="turning-logging-off">9.6 Turning logging off</h2>
+<p>To stop PiDroid asking about contacts, see Chapter 14. You can still add contacts by hand with <strong>New…</strong> in the QSO Log window.</p>
 <h1 id="settings">10. Settings</h1>
-<p>Click <strong>Settings</strong> and use the three tabs. Click <strong>OK</strong> when you are done.</p>
+<p>Click <strong>Settings</strong> and use the four tabs. Click <strong>OK</strong> when you are done.</p>
 <h2 id="general-tab">10.1 General tab</h2>
 
 <img src="images/set_general.png" width="306" alt="Figure 10.1. General tab." />
@@ -393,21 +589,26 @@
 <tbody>
 <tr class="odd">
 <td>1</td>
-<td><strong>Callsign</strong></td>
-<td>Your callsign. Required. PiDroid will not link without it.</td>
+<td><strong>Start in</strong></td>
+<td>The mode PiDroid opens in: <strong>YSF</strong>, <strong>DMR</strong>, or <strong>Ask me each time</strong>. You can switch at any time with the mode buttons.</td>
 </tr>
 <tr class="even">
 <td>2</td>
-<td><strong>Reflector List</strong></td>
-<td>The same searchable list as on the main window.</td>
+<td><strong>Callsign</strong></td>
+<td>Your callsign. Required. PiDroid will not link without it.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td><strong>Reflector Host</strong></td>
-<td>The address of the reflector. Filled in when you pick one from the list. You can type an address by hand.</td>
+<td><strong>Reflector List</strong></td>
+<td>The same searchable list as on the main window (YSF).</td>
 </tr>
 <tr class="even">
 <td>4</td>
+<td><strong>Reflector Host</strong></td>
+<td>The address of the reflector. Filled in when you pick one from the list. You can type an address by hand.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
 <td><strong>Port</strong></td>
 <td>The reflector’s port number. Normally 42000.</td>
 </tr>
@@ -489,10 +690,70 @@
 <tr class="odd">
 <td>3</td>
 <td><strong>Enable at Start</strong></td>
-<td>Link automatically when PiDroid starts.</td>
+<td>Link automatically when PiDroid starts in YSF mode.</td>
 </tr>
 </tbody>
 </table>
+<h2 id="dmr-tab">10.4 DMR tab</h2>
+
+<img src="images/set_dmr.png" width="306" alt="Figure 10.4. DMR tab." />
+<p><i>Figure 10.4. DMR tab.</i></p>
+
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+
+<th bgcolor="#d9eef0"ead>
+<tr class="header">
+<th bgcolor="#d9eef0">#</th>
+<th bgcolor="#d9eef0">Setting</th>
+<th bgcolor="#d9eef0">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>DMR ID</strong></td>
+<td>Your DMR ID from RadioID.net. Required to log in.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>Password</strong></td>
+<td>Your BrandMeister <strong>hotspot security password</strong>. Required to log in.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>Talkgroup</strong></td>
+<td>The talkgroup to listen to, for example 91. <strong>(none)</strong> listens only to the static talkgroups set on your BrandMeister account. The TG box on the main window sets the same thing.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>Master Host</strong></td>
+<td>The BrandMeister master server. A host name or an IP address. The one shown, 3102, is <strong>only an example</strong>: choose the master for your region.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><strong>Port</strong></td>
+<td>The master’s port. BrandMeister masters use 54006.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><strong>Playback Buffer</strong></td>
+<td>How much received audio PiDroid queues before a DMR call starts playing, from 150 to 600 ms (350 ms is the default). A bigger value smooths out a poor internet path but delays the start of each call.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><strong>Connect at start</strong></td>
+<td>Log in to the master as soon as PiDroid starts in DMR mode. Needs your DMR ID and password.</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><strong>Look up callsigns online (RadioID.net)</strong></td>
+<td>Show the callsign and name for each DMR ID heard. Only the DMR ID is sent.</td>
+</tr>
+</tbody>
+</table>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p><strong>About the password.</strong> PiDroid saves your BrandMeister password in the settings file, <code>~/.config/pidroid.ini</code>, as <strong>plain text</strong>, and the file can be read only by your own account. Anyone who can log in as you, or who copies that file, can read it. Do not share the file or send it to anyone when you ask for help (send <code>pidroid.log</code> instead: it never contains the password). Clear the Password box to remove it from the file.</p>
+</td></tr></table></blockquote>
 <p>Settings are stored in <code>~/.config/pidroid.ini</code>.</p>
 <h1 id="messages-and-status-lights">11. Messages and status lights</h1>
 <h2 id="the-two-status-lights">11.1 The two status lights</h2>
@@ -509,27 +770,27 @@
 <tr class="odd">
 <td>Top</td>
 <td><strong>Disconnected</strong></td>
-<td>You are not linked.</td>
+<td>You are not linked (or not logged in).</td>
 </tr>
 <tr class="even">
 <td>Top</td>
 <td><strong>Connecting…</strong></td>
-<td>PiDroid has asked the reflector to accept it and is waiting.</td>
+<td>PiDroid has asked the reflector or master to accept it and is waiting.</td>
 </tr>
 <tr class="odd">
 <td>Top</td>
 <td><strong>Connected</strong> (green)</td>
-<td>You are linked and the reflector is answering.</td>
+<td>You are linked and the reflector or master is answering.</td>
 </tr>
 <tr class="even">
 <td>Top</td>
-<td><strong>No reply from reflector</strong></td>
-<td>The reflector did not answer within about 8 seconds.</td>
+<td><strong>No reply from reflector</strong> / <strong>No reply from master</strong></td>
+<td>It did not answer within about 8 seconds.</td>
 </tr>
 <tr class="odd">
 <td>Top</td>
 <td><strong>No response (N s)</strong></td>
-<td>You were linked, but the reflector has been silent for N seconds. Check your internet.</td>
+<td>You were linked, but the reflector or master has been silent for N seconds. Check your internet.</td>
 </tr>
 <tr class="even">
 <td>Bottom</td>
@@ -579,6 +840,10 @@
 <td><code>No usable microphone device</code></td>
 <td>No microphone was found. Plug in your headset.</td>
 </tr>
+<tr class="even">
+<td><code>The channel is busy</code>, <code>Not logged in to the master yet</code>, <code>Transmit time-out</code></td>
+<td>See section 7.2 and 7.1.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="other-messages">11.3 Other messages</h2>
@@ -596,8 +861,20 @@
 <td>A box that appears when you click Link with no callsign. Enter it in Settings.</td>
 </tr>
 <tr class="even">
+<td><strong>DMR ID needed</strong> / <strong>DMR password needed</strong></td>
+<td>A box that appears when you try to link in DMR mode without them. Fill in the DMR tab in Settings.</td>
+</tr>
+<tr class="odd">
+<td><strong>Reflector needed</strong></td>
+<td>You clicked Link in YSF mode with no reflector chosen. Pick one from the box.</td>
+</tr>
+<tr class="even">
 <td><strong>List unavailable</strong> (in the reflector box)</td>
 <td>The reflector list could not be downloaded and there is no saved copy. Type the reflector address in Settings.</td>
+</tr>
+<tr class="odd">
+<td><strong>The QSO log was damaged…</strong></td>
+<td>PiDroid set a damaged log aside and started a new one. See section 9.4.</td>
 </tr>
 </tbody>
 </table>
@@ -625,32 +902,45 @@
 </tr>
 <tr class="even">
 <td><strong>Sound is too quiet or too loud</strong></td>
-<td>See section 7.3.</td>
+<td>See section 7.4.</td>
 </tr>
 <tr class="odd">
 <td><strong>Audio breaks up</strong></td>
-<td>Usually the internet. Try a wired connection, or get closer to the Wi-Fi. A different reflector may help.</td>
+<td>Usually the internet. Try a wired connection, or get closer to the Wi-Fi. For YSF a different reflector may help. For DMR see section 8.1, and try a larger <strong>Playback Buffer</strong>.</td>
 </tr>
 <tr class="even">
 <td><strong>PTT does nothing</strong></td>
-<td>You must be linked (top light green).</td>
+<td>You must be linked (top light green). In DMR you must also have a talkgroup other than 0.</td>
 </tr>
 <tr class="odd">
+<td><strong>DMR will not log in</strong></td>
+<td>Check your DMR ID and password on the DMR tab. The password is the BrandMeister <strong>hotspot security password</strong>, not your website password. If you have not set one yet, see section 2.1. Check the master host and port. Look at <code>pidroid.log</code> for the reason.</td>
+</tr>
+<tr class="even">
 <td><strong>The space bar types a space instead of keying</strong></td>
 <td>You are typing in a text box. Click in the main window, away from the box.</td>
 </tr>
+<tr class="odd">
+<td><strong>“No reply from reflector” / “No reply from master”</strong></td>
+<td>Check the internet. The reflector may be down: try another. For DMR, check the master host.</td>
+</tr>
 <tr class="even">
-<td><strong>“No reply from reflector”</strong></td>
-<td>Check the internet. The reflector may be down: try another.</td>
+<td><strong>The question bar never appears</strong></td>
+<td>PiDroid asks only after you have transmitted in the last 10 minutes and only once a day for each station (section 9.1). Logging may also be switched off (Chapter 14). Otherwise you can log a contact from the Last Heard menu.</td>
 </tr>
 <tr class="odd">
 <td><strong>The beep is late</strong></td>
 <td>Update to the newest package. Earlier builds could be slow on computers with many audio devices.</td>
 </tr>
+<tr class="even">
+<td><strong>Something else is wrong, or you need to send a log to K5GDE</strong></td>
+<td>Find <code>pidroid.log</code>. In a terminal, type <code>ls -l ~/.local/share/pidroid/</code>. In the file manager, open your <strong>home</strong> folder and press <strong>Ctrl+H</strong> to show hidden folders, then open <strong>.local</strong>, <strong>share</strong>, <strong>pidroid</strong>. To see the end of the log, type <code>tail -50 ~/.local/share/pidroid/pidroid.log</code>. Send the whole file, and <code>pidroid.log.1</code> too if the problem happened on the run before. Never send <code>pidroid.ini</code>, because it holds your password. See Chapter 13.</td>
+</tr>
 </tbody>
 </table>
 <h1 id="files-logs-and-getting-help">13. Files, logs and getting help</h1>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
+
 <th bgcolor="#d9eef0"ead>
 <tr class="header">
 <th bgcolor="#d9eef0">What</th>
@@ -659,7 +949,7 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td>Settings</td>
+<td>Settings (includes your DMR password)</td>
 <td><code>~/.config/pidroid.ini</code></td>
 </tr>
 <tr class="even">
@@ -675,12 +965,24 @@
 <td><code>~/.local/share/pidroid/qso.adi</code></td>
 </tr>
 <tr class="odd">
+<td>One backup, after Clear entire log</td>
+<td><code>~/.local/share/pidroid/qso.adi.bak</code></td>
+</tr>
+<tr class="even">
+<td>A damaged QSO log, set aside</td>
+<td><code>~/.local/share/pidroid/qso.adi.damaged_&lt;date&gt;_&lt;time&gt;</code></td>
+</tr>
+<tr class="odd">
+<td>Saved lists (reflectors, talkgroups, DMR users)</td>
+<td><code>~/.config/pidroid/</code></td>
+</tr>
+<tr class="even">
 <td>Installer log</td>
 <td><code>~/pidroid_install_&lt;date&gt;.log</code></td>
 </tr>
 </tbody>
 </table>
-<p>To report a problem, send <strong>pidroid.log</strong> (and <strong>pidroid.log.1</strong> if the problem happened on the run before) to K5GDE. Please also say what you were doing and what you saw. The <strong>Show log</strong> button shows the same messages as they happen.</p>
+<p>To report a problem, send <strong>pidroid.log</strong> from the folder <code>~/.local/share/pidroid/</code> (a hidden folder: press <strong>Ctrl+H</strong> in the file manager to show it) (and <strong>pidroid.log.1</strong> if the problem happened on the run before) to K5GDE. Please also say what you were doing and what you saw. The <strong>Show log</strong> button shows the same messages as they happen. Do <strong>not</strong> send <code>pidroid.ini</code>, because it holds your password.</p>
 <h2 id="contact">13.1 Contact</h2>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 <th bgcolor="#d9eef0"ead>
@@ -710,7 +1012,7 @@
 </table>
 <h1 id="advanced-settings">14. Advanced settings</h1>
 <p>These are for people who like to tune things. They may change in later versions. Start PiDroid from a terminal with the setting in front of the command. For example:</p>
-<pre><code>PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v1.0/run_pidroid.sh</code></pre>
+<pre><code>PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v2.0/run_pidroid.sh</code></pre>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
 <th bgcolor="#d9eef0"ead>
@@ -739,27 +1041,34 @@
 <tr class="even">
 <td><code>PIDROID_QSO_LOG</code></td>
 <td>on</td>
-<td>Set to <code>0</code> to stop PiDroid writing the QSO log.</td>
+<td>Set to <code>0</code> to stop PiDroid asking about contacts. You can still add contacts by hand with <strong>New…</strong> in the QSO Log.</td>
 </tr>
 <tr class="odd">
-<td><code>PIDROID_QSO_LOG_ECHO</code></td>
-<td>off</td>
-<td>Set to <code>1</code> to also log your own transmissions (for example when testing on the Parrot).</td>
+<td><code>PIDROID_AMBE_DEVICE</code></td>
+<td>automatic</td>
+<td>The serial device of the DVStick30, for example <code>/dev/ttyUSB1</code>, if PiDroid does not find it by itself.</td>
+</tr>
+<tr class="even">
+<td><code>PIDROID_HOME</code></td>
+<td>unset</td>
+<td>A folder to keep PiDroid’s settings (<code>config/</code>) and logs (<code>logs/</code>) in, instead of your home folder. Useful for trying PiDroid without touching your normal settings.</td>
 </tr>
 </tbody>
 </table>
 <h1 id="removing-pidroid">15. Removing PiDroid</h1>
 <p>Delete these:</p>
-<pre><code>rm -rf ~/dev/pidroid/v1.0
+<pre><code>rm -rf ~/dev/pidroid/v2.0
 rm -f  ~/.local/share/applications/pidroid.desktop
 rm -f  ~/.config/pidroid.ini
+rm -rf ~/.config/pidroid
 rm -rf ~/.local/share/pidroid</code></pre>
 <p>The last line also deletes your QSO log, so copy <code>qso.adi</code> somewhere first if you want to keep it. The installer’s other programs (such as the Qt libraries) are ordinary system packages and can stay.</p>
-<h1 id="licence-and-credits">16. Licence and credits</h1>
+<h1 id="licence-credits-and-privacy">16. Licence, credits and privacy</h1>
 <p>PiDroid was written by <strong>K5GDE</strong> and <strong>N5RWK</strong>.</p>
 <p>It includes code from <strong>G4KLX’s YSFClients</strong> (YSFFICH, YSFConvolution, CRCenc and Golay24128, with contributions by CA6JAU). Golay24128 also carries a 2002 notice by Robert H. Morelos-Zaragoza. PiDroid is distributed under the <strong>GNU General Public License, version 2 or (at your option) any later version</strong>, and comes with no warranty. It uses the Qt 5 toolkit (LGPL) from your system. The package contains the notice (<code>NOTICE.txt</code>) and the licence text (<code>COPYING</code>).</p>
+<p>The DMR part follows BrandMeister’s published Open DMR Terminal protocol. Only protocol facts were taken from BrandMeister’s example client, which is licensed under the GNU GPL version 3, and no code was copied. Callsign and name lookups use the public RadioID.net database, and talkgroup names come from the BrandMeister public API. PiDroid is not affiliated with or endorsed by BrandMeister or RadioID.net.</p>
 <h2 id="privacy-what-pidroid-connects-to">16.1 Privacy: what PiDroid connects to</h2>
-<p>PiDroid sends no telemetry and has no accounts. Your callsign, settings and QSO log stay on your Pi. It makes only these connections:</p>
+<p>PiDroid sends no telemetry and has no accounts of its own. Your callsign, settings and QSO log stay on your Pi. It makes only these connections:</p>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
 <th bgcolor="#d9eef0"ead>
@@ -773,22 +1082,37 @@ rm -rf ~/.local/share/pidroid</code></pre>
 <tr class="odd">
 <td>Your YSF reflector</td>
 <td>The radio traffic itself</td>
-<td>While linked</td>
+<td>While linked in YSF mode</td>
 </tr>
 <tr class="even">
+<td>Your BrandMeister master</td>
+<td>The radio traffic itself. It receives your DMR ID and callsign. Your password is proved with a hash-based reply, so the password itself is not sent.</td>
+<td>While logged in, in DMR mode</td>
+</tr>
+<tr class="odd">
 <td>www.pistar.uk (https)</td>
 <td>The public list of YSF reflectors</td>
 <td>At most every 24 hours</td>
 </tr>
+<tr class="even">
+<td>api.brandmeister.network (https)</td>
+<td>The list of talkgroup names (a copy is built into PiDroid)</td>
+<td>At most every 7 days, or when you click the update button</td>
+</tr>
 <tr class="odd">
-<td>cloudflare-dns.com (https)</td>
-<td>Look up a reflector given as a host name</td>
-<td>Only when needed</td>
+<td>database.radioid.net (https)</td>
+<td>The callsign and name for a DMR ID you hear. Only the DMR ID is sent. Answers are kept on your Pi for up to 14 days.</td>
+<td>Only if <strong>Look up callsigns online</strong> is ticked</td>
 </tr>
 <tr class="even">
+<td>cloudflare-dns.com (https)</td>
+<td>Look up a reflector or master given as a host name</td>
+<td>Only when needed</td>
+</tr>
+<tr class="odd">
 <td>qrz.com</td>
 <td>Show a station’s page</td>
-<td>Only when you click a callsign (opens in your browser)</td>
+<td>Only when you click a callsign and choose the QRZ item (opens in your browser)</td>
 </tr>
 </tbody>
 </table>
@@ -797,8 +1121,8 @@ rm -rf ~/.local/share/pidroid</code></pre>
 
 <th bgcolor="#d9eef0"ead>
 <tr class="header">
-<th bgcolor="#d9eef0">Action</th>
-<th bgcolor="#d9eef0">How</th>
+<th bgcolor="#d9eef0">To do this</th>
+<th bgcolor="#d9eef0">Do this</th>
 </tr>
 </thead>
 <tbody>
@@ -807,20 +1131,24 @@ rm -rf ~/.local/share/pidroid</code></pre>
 <td>Hold <strong>PTT</strong>, or hold the <strong>space bar</strong></td>
 </tr>
 <tr class="even">
-<td>Stop transmitting</td>
-<td>Release</td>
+<td>Switch mode</td>
+<td>Click <strong>YSF</strong> or <strong>DMR</strong></td>
 </tr>
 <tr class="odd">
-<td>Search the reflector list</td>
-<td>Click in the Reflector box and type</td>
+<td>Open the callsign menu</td>
+<td>Click a callsign in Last Heard</td>
 </tr>
 <tr class="even">
-<td>Look up a station</td>
-<td>Click its callsign in Last Heard</td>
+<td>Edit a QSO record</td>
+<td>Double-click it in the QSO Log</td>
 </tr>
 <tr class="odd">
-<td>Select several QSO Log rows</td>
-<td>Hold <strong>Ctrl</strong> or <strong>Shift</strong> while clicking</td>
+<td>Select several QSO records</td>
+<td>Ctrl-click or Shift-click, or <strong>Select all</strong></td>
+</tr>
+<tr class="even">
+<td>Find a reflector or talkgroup</td>
+<td>Click in its box and type part of the name or number</td>
 </tr>
 </tbody>
 </table>
@@ -836,47 +1164,55 @@ rm -rf ~/.local/share/pidroid</code></pre>
 <tbody>
 <tr class="odd">
 <td><strong>ADIF</strong></td>
-<td>Amateur Data Interchange Format. A standard file format for amateur radio logs.</td>
+<td>Amateur Data Interchange Format, the standard file format for amateur radio logs.</td>
 </tr>
 <tr class="even">
 <td><strong>ALC</strong></td>
-<td>Automatic Level Control. Keeps your transmitted level steady.</td>
+<td>Automatic Level Control: keeps your voice at a steady level.</td>
 </tr>
 <tr class="odd">
-<td><strong>AMBE</strong></td>
-<td>The voice coding that YSF uses. The DVStick30 does the work.</td>
+<td><strong>BrandMeister</strong></td>
+<td>A worldwide network of DMR servers (called masters) that PiDroid logs in to in DMR mode.</td>
 </tr>
 <tr class="even">
 <td><strong>C4FM</strong></td>
-<td>The radio modulation YSF uses. It is recorded in the QSO Log as the mode.</td>
+<td>The digital voice mode used by Yaesu System Fusion.</td>
 </tr>
 <tr class="odd">
-<td><strong>dBFS</strong></td>
-<td>Decibels relative to full scale. 0 is the loudest the system can carry.</td>
+<td><strong>DMR</strong></td>
+<td>Digital Mobile Radio, a digital voice mode used on BrandMeister.</td>
 </tr>
 <tr class="even">
-<td><strong>DVStick30</strong></td>
-<td>A USB device that converts voice to and from AMBE digital voice.</td>
+<td><strong>DMR ID</strong></td>
+<td>The number that identifies you on DMR. You register it at RadioID.net.</td>
 </tr>
 <tr class="odd">
+<td><strong>DVStick30</strong></td>
+<td>The USB device that converts voice to and from digital voice.</td>
+</tr>
+<tr class="even">
 <td><strong>LoTW</strong></td>
-<td>Logbook of The World. A confirmation service for contacts.</td>
+<td>Logbook of the World, the ARRL’s confirmation service.</td>
+</tr>
+<tr class="odd">
+<td><strong>Master</strong></td>
+<td>A BrandMeister server you log in to.</td>
 </tr>
 <tr class="even">
 <td><strong>Parrot</strong></td>
-<td>A reflector that plays your own voice back to you. Used for testing.</td>
+<td>A test service that plays your voice back to you.</td>
 </tr>
 <tr class="odd">
 <td><strong>PTT</strong></td>
 <td>Push to talk.</td>
 </tr>
 <tr class="even">
-<td><strong>QSO</strong></td>
-<td>A contact between two stations.</td>
+<td><strong>Reflector</strong></td>
+<td>A YSF server that passes voice between everyone linked to it.</td>
 </tr>
 <tr class="odd">
-<td><strong>Reflector</strong></td>
-<td>An internet server that passes voice between everyone linked to it.</td>
+<td><strong>Talkgroup (TG)</strong></td>
+<td>A DMR “channel” that many stations listen to together.</td>
 </tr>
 <tr class="even">
 <td><strong>YSF</strong></td>

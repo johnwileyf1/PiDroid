@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# pidroid_setup.sh - PiDroid v1.0 installer
+# pidroid_setup.sh - PiDroid v2.0 installer
 # K5GDE | PiDroid Project
 #
 # Checks and installs dependencies, installs the source, builds, verifies.
@@ -17,7 +17,7 @@
 
 set -uo pipefail
 
-PIDROID_VER="1.0"
+PIDROID_VER="2.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_BASE="$HOME/dev/pidroid"
 TARGET="$INSTALL_BASE/v$PIDROID_VER"
@@ -488,16 +488,15 @@ step_identity() {
             {
                 echo "[Connection]"
                 echo "callsign=$call"
-                echo "host=74.118.151.43"
-                echo "port=42000"
                 echo ""
                 echo "[YSF]"
                 echo "enableAtStart=false"
             } > "$ini"
-            ok "Wrote $ini (callsign $call, XLX979, no auto-connect)"
+            chmod 600 "$ini" 2>/dev/null
+            ok "Wrote $ini (callsign $call; you choose your reflector or talkgroup in PiDroid)"
         else
-            warn "No valid callsign given: PiDroid will not connect until you set one."
-            warn "Click Settings and enter your callsign BEFORE connecting."
+            warn "No valid callsign given: PiDroid will open Settings the first time it starts."
+            warn "Enter your callsign there BEFORE connecting."
         fi
     fi
 
@@ -511,7 +510,7 @@ step_identity() {
             echo "[Desktop Entry]"
             echo "Type=Application"
             echo "Name=PiDroid"
-            echo "Comment=YSF digital voice client"
+            echo "Comment=YSF and DMR digital voice client"
             echo "Exec=$TARGET/run_pidroid.sh"
             echo "Path=$TARGET/build"
             echo "Terminal=false"
@@ -542,8 +541,8 @@ step_verify() {
         ok "All runtime libraries resolve"
     fi
     if command -v curl >/dev/null 2>&1; then
-        local url="http://www.pistar.uk/downloads/YSF_Hosts.txt"
-        if curl -sI --max-time 8 "$url" 2>/dev/null | head -1 | grep -q ' 200'; then
+        local url="https://www.pistar.uk/downloads/YSF_Hosts.txt"
+        if curl -sIL --max-time 8 "$url" 2>/dev/null | grep -q '^HTTP.* 200'; then
             ok "Reflector list server reachable"
         else
             warn "Reflector list server not reachable; type the reflector host manually in Settings."
@@ -571,7 +570,8 @@ print_summary() {
         out "  Run it:   $TARGET/run_pidroid.sh   (or the PiDroid menu entry)"
         $DIALOUT_CHANGED && out "  ${YELLOW}FIRST log out and back in (or reboot).${NC}"
         out "  First run: click Settings, choose your headset (Audio tab) and the"
-        out "  reflector, then Link. Logs: $HOME/.local/share/pidroid/pidroid.log"
+        out "  reflector (YSF) or fill in the DMR tab (DMR ID and BrandMeister"
+        out "  password), then Link. Logs: $HOME/.local/share/pidroid/pidroid.log"
     else
         out "  ${RED}${BOLD}Installation finished with errors - see above.${NC}"
         out "  Send $LOG to K5GDE."

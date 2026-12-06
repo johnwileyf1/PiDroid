@@ -6,11 +6,12 @@
 #include <QHeaderView>
 #include <QTableWidgetItem>
 #include <QFont>
-#include <QDesktopServices>
-#include <QUrl>
 #include <QRegularExpression>
 #include <QMouseEvent>
 #include <QCursor>
+#include <QPainter>
+#include <QPixmap>
+#include <QIcon>
 #include "utils/LogMacros.h"
 
 namespace PiDroid {
@@ -23,6 +24,28 @@ QTableWidgetItem* mk(const QString& t, const QColor& c, bool bold = false)
     it->setForeground(c);
     if (bold) { QFont f = it->font(); f.setBold(true); it->setFont(f); }
     return it;
+}
+// A small green disc with a check mark: "you have worked this station".
+QIcon workedIcon()
+{
+    static const QIcon icon = [] {
+        QPixmap pm(14, 14);
+        pm.fill(Qt::transparent);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(52, 210, 123));
+        p.drawEllipse(1, 1, 12, 12);
+        QPen pen(QColor(8, 30, 34), 2);
+        pen.setCapStyle(Qt::RoundCap);
+        pen.setJoinStyle(Qt::RoundJoin);
+        p.setPen(pen);
+        p.drawLine(4, 7, 6, 9);
+        p.drawLine(6, 9, 10, 5);
+        p.end();
+        return QIcon(pm);
+    }();
+    return icon;
 }
 // Reduce a heard callsign to the base call QRZ knows: drop "-1" style
 // suffixes, then keep the longest "/" segment (VE3/K5GDE and K5GDE/P both give
@@ -60,6 +83,8 @@ QString fmtDur(qint64 s)
 LastHeardWidget::LastHeardWidget(QWidget* parent) : QTableWidget(0, 4, parent)
 {
     setHorizontalHeaderLabels(QStringList() << tr("Time") << tr("Callsign") << tr("To") << tr("Dur"));
+    // The callsigns below are left-aligned, so the heading is too.
+    horizontalHeaderItem(1)->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     verticalHeader()->setVisible(false);
     verticalHeader()->setDefaultSectionSize(26);
     horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
@@ -105,14 +130,87 @@ void LastHeardWidget::begin(const QString& call, const QString& dest, bool isTx)
     insertRow(0);
     setItem(0, 0, mk(now.toString("HH:mm:ss"), txt));
     auto* callItem = mk(c, hot, true);
+    callItem->setData(Qt::UserRole, c);         // the DMR ID (or call as heard)
+    callItem->setData(Qt::UserRole + 2, startUtc_);     // when this row's call began
+    callItem->setData(Qt::UserRole + 3, QDateTime());   // when it ended (set by refreshDuration)
+    callItem->setData(Qt::UserRole + 4, isTx);
     const QString qrz = qrzCall(c);
     if (!qrz.isEmpty())
-        callItem->setToolTip(tr("Open %1 on QRZ.com").arg(qrz));
+        callItem->setToolTip(tr("Click for %1: QRZ lookup, log a QSO, previous contacts").arg(qrz));
     setItem(0, 1, callItem);
+    applyBadge(0);
     setItem(0, 2, mk(dest.trimmed(), txt));
     setItem(0, 3, mk("0:00", txt));
     while (rowCount() > kMaxRows) removeRow(rowCount() - 1);
     timer_.start();
+}
+
+void LastHeardWidget::setAlias(const QString& alias)
+{
+    if (!active_ || rowCount() == 0 || !item(0, 1)) return;
+    QTableWidgetItem* it = item(0, 1);
+    QString tip = tr("DMR ID %1, talker alias: %2").arg(curCall_, alias.trimmed());
+    const QString cs = aliasCallsign(alias);
+    if (!cs.isEmpty()) {
+        it->setText(cs);
+        it->setData(Qt::UserRole + 1, true);    // callsign came from the alias
+        const QString qrz = qrzCall(cs);
+        if (!qrz.isEmpty())
+            tip = tr("Click for %1: QRZ lookup, log a QSO, previous contacts").arg(qrz) + QLatin1Char('\n') + tip;
+    }
+    it->setToolTip(tip);
+    applyBadge(0);
+}
+
+void LastHeardWidget::setDirectoryInfo(const QString& dmrId, const QString& callsign,
+                                       const QString& details)
+{
+    for (int r = 0; r < rowCount(); ++r) {
+        QTableWidgetItem* it = item(r, 1);
+        if (!it || it->data(Qt::UserRole).toString() != dmrId) continue;
+        if (it->data(Qt::UserRole + 1).toBool()) continue;
+        it->setText(callsign);
+        QString tip = tr("DMR ID %1").arg(dmrId);
+        if (!details.trimmed().isEmpty())
+            tip += QStringLiteral(": ") + details.trimmed();
+        const QString qrz = qrzCall(callsign);
+        if (!qrz.isEmpty())
+            tip = tr("Click for %1: QRZ lookup, log a QSO, previous contacts").arg(qrz) + QLatin1Char('\n') + tip;
+        it->setToolTip(tip);
+        applyBadge(r);
+    }
+}
+
+QString LastHeardWidget::baseCall(const QString& raw) { return qrzCall(raw); }
+
+void LastHeardWidget::setWorked(const QSet<QString>& worked)
+{
+    worked_ = worked;
+    for (int r = 0; r < rowCount(); ++r) applyBadge(r);
+}
+
+void LastHeardWidget::applyBadge(int row)
+{
+    QTableWidgetItem* it = item(row, 1);
+    if (!it) return;
+    const QString shown = it->text().trimmed().toUpper();
+    const QString raw = it->data(Qt::UserRole).toString().trimmed().toUpper();
+    const QString base = qrzCall(shown);
+    const bool isTx = it->data(Qt::UserRole + 4).toBool();
+    const bool worked = !isTx && (worked_.contains(shown) || worked_.contains(raw)
+                                  || (!base.isEmpty() && worked_.contains(base)));
+    it->setIcon(worked ? workedIcon() : QIcon());
+    if (worked && !it->toolTip().contains(tr("worked before")))
+        it->setToolTip(it->toolTip() + QLatin1Char('\n') + tr("You have worked this station before (see the QSO Log)."));
+}
+
+QString LastHeardWidget::aliasCallsign(const QString& alias)
+{
+    const QStringList words = alias.trimmed().split(
+        QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    if (words.isEmpty()) return QString();
+    const QString first = words.first().toUpper();
+    return qrzCall(first).isEmpty() ? QString() : first;
 }
 
 void LastHeardWidget::end()
@@ -124,24 +222,37 @@ void LastHeardWidget::end()
     refreshDuration();
 }
 
+void LastHeardWidget::clearAll()
+{
+    timer_.stop();
+    active_ = false;
+    curTx_ = false;
+    curCall_.clear();
+    startUtc_ = QDateTime();
+    endedAt_ = QDateTime();
+    setRowCount(0);
+}
+
 void LastHeardWidget::onCellClicked(int row, int column)
 {
     if (column != 1 || !item(row, 1)) return;
-    const QString call = qrzCall(item(row, 1)->text());
-    if (call.isEmpty()) return;
-
-    const QUrl url(QStringLiteral("https://www.qrz.com/db/") + call);
-    if (QDesktopServices::openUrl(url))
-        LOG_INFO("LastHeard", "opened QRZ page for " + call.toStdString());
-    else
-        LOG_WARN("LastHeard", "could not open browser for " + call.toStdString());
+    QTableWidgetItem* it = item(row, 1);
+    const QString shown = it->text().trimmed();
+    if (shown.isEmpty()) return;
+    const QRect r = visualItemRect(it);
+    emit callsignClicked(shown, it->data(Qt::UserRole).toString(),
+                         item(row, 2) ? item(row, 2)->text() : QString(),
+                         it->data(Qt::UserRole + 2).toDateTime(),
+                         it->data(Qt::UserRole + 3).toDateTime(),
+                         it->data(Qt::UserRole + 4).toBool(),
+                         viewport()->mapToGlobal(r.bottomLeft()));
 }
 
 void LastHeardWidget::mouseMoveEvent(QMouseEvent* e)
 {
     const QModelIndex ix = indexAt(e->pos());
     const bool onCall = ix.isValid() && ix.column() == 1
-                        && !qrzCall(ix.data().toString()).isEmpty();
+                        && !ix.data().toString().trimmed().isEmpty();
     viewport()->setCursor(onCall ? Qt::PointingHandCursor : Qt::ArrowCursor);
     QTableWidget::mouseMoveEvent(e);
 }
@@ -151,6 +262,7 @@ void LastHeardWidget::refreshDuration()
     if (rowCount() == 0 || !item(0, 3)) return;
     const QDateTime stop = active_ ? QDateTime::currentDateTimeUtc() : endedAt_;
     item(0, 3)->setText(fmtDur(startUtc_.secsTo(stop)));
+    if (!active_ && item(0, 1)) item(0, 1)->setData(Qt::UserRole + 3, stop);
 }
 
 } // namespace PiDroid

@@ -6,11 +6,11 @@
 
 // include/gui/QsoLogDialog.h
 //
-// ADIF QSO log (F5): writer used by MainWindow plus a small review dialog.
+// ADIF QSO log (F5): the review and edit dialog. The file itself is handled by
+// core/QsoLogStore.h. Only contacts the operator confirmed are logged.
 // File: ~/.local/share/pidroid/qso.adi
 
 #include <QDialog>
-#include <QDateTime>
 #include <QString>
 
 class QTableWidget;
@@ -19,16 +19,6 @@ class QLabel;
 namespace PiDroid {
 
 QString qsoLogPath();
-
-// Append one ADIF record for a station heard on the reflector. Creates the
-// file (with an ADIF header) if needed. Never throws; a file error is logged
-// once and ignored so audio is never affected.
-void appendQsoRecord(const QString& myCall,
-                     const QString& heardCall,
-                     const QString& dest,
-                     const QString& reflector,
-                     const QDateTime& startUtc,
-                     const QDateTime& endUtc);
 
 class QsoLogDialog : public QDialog
 {
@@ -39,12 +29,16 @@ public:
 
 private slots:
     void reload();
+    void newRecord();
+    void editSelected();
     void removeSelected();
+    void clearAll();
     void showFolder();
 
 private:
     QTableWidget* table_   = nullptr;
     QLabel*       summary_ = nullptr;
+    QLabel*       notice_  = nullptr;
 };
 
 } // namespace PiDroid

@@ -77,6 +77,10 @@ def build(md, out, title):
                         for rr in p.runs: rr.font.bold = True
         if i == 0 or True:
             hdr = tbl.rows[0]._tr.get_or_add_trPr(); th = OxmlElement("w:tblHeader"); hdr.append(th)
+    # headings stay with the text that follows them
+    for p in doc.paragraphs:
+        if p.style.name.startswith("Heading"):
+            p.paragraph_format.keep_with_next = True
     # keep images with captions; center images
     for p in doc.paragraphs:
         if p._p.xpath(".//w:drawing"):
@@ -88,5 +92,5 @@ def build(md, out, title):
     doc.save(out)
     print("built", out)
 
-build("QuickStart.md", "PiDroid_Quick_Start_Guide_v1.0.docx", "PiDroid v1.0 — Quick Start Guide")
-build("UsersManual.md", "PiDroid_Users_Manual_v1.0.docx", "PiDroid v1.0 — Users Manual")
+build("QuickStart.md", "PiDroid_Quick_Start_Guide_v2.0.docx", "PiDroid v2.0 — Quick Start Guide")
+build("UsersManual.md", "PiDroid_Users_Manual_v2.0.docx", "PiDroid v2.0 — Users Manual")

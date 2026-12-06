@@ -21,6 +21,9 @@ public:
     explicit SettingsDialog(QWidget* parent = nullptr);
     ~SettingsDialog();
 
+    // First run of a new install: show a short welcome line above the tabs.
+    void setFirstRun(bool firstRun);
+
 private slots:
     void onAccepted();
     void onAdvancedInputClicked();

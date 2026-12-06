@@ -6,7 +6,9 @@
 
 #include "core/TxSession.h"
 #include "app/AppConfig.h"
-#include "ysf/YSFNetwork.h"
+#include "core/ModeNetwork.h"
+#include "ysf/YsfModeFramer.h"
+#include "dmr/DmrModeFramer.h"
 #include "utils/Logger.h"
 #include "utils/LogMacros.h"
 #include "core/AudioDeviceSelect.h"
@@ -48,7 +50,6 @@ void clearQueue(std::queue<int16_t>& q)
 //   PIDROID_ALC_MAX_GAIN_DB   most net gain it may add            (default +12)
 //   PIDROID_ALC_GATE_DBFS     raw mic RMS below which the gain holds, so
 //                             pauses do not pump up the noise    (default -48)
-// TARGET=-24 with MAX_GAIN=-6 reproduces the v0.6O behaviour.
 // ---------------------------------------------------------------------------
 constexpr float kInputPad = 0.25f;
 
@@ -124,8 +125,22 @@ void TxSession::initialize(const QString& callsign, const QString& deviceName)
     m_alcGainMax   = 0.0f;
     m_alcFrames    = 0;
     LOG_INFO("TxSession", describeAlc());
-    m_frameBuilder = std::make_unique<YSFFrameBuilder>(
-                         callsign.toStdString(), "ALL       ");
+    // Mode choice (YSF or DMR) is made here, from the mode of this link.
+    {
+        const AppConfig& cfg = AppConfig::instance();
+        if (cfg.mode() == Mode::Dmr) {
+            const uint32_t dst = cfg.dmrTalkgroup();
+            const bool priv = DmrModeFramer::isPrivateTarget(dst);
+            const bool termLc = false;   // empty terminator, as the example client sends
+            m_framer = std::make_unique<DmrModeFramer>(cfg.dmrId(), dst, priv, termLc);
+            LOG_INFO("TxSession", "DMR transmit: DMR ID " + std::to_string(cfg.dmrId()) +
+                     (priv ? " -> private call " : " -> TG ") + std::to_string(dst) +
+                     (termLc ? ", terminator with LC" : ""));
+        } else {
+            m_framer = std::make_unique<YsfModeFramer>(
+                                 callsign.toStdString(), "ALL       ");
+        }
+    }
     initializeAudio();
     LOG_INFO("TxSession", "initialized callsign=" + callsign.toStdString());
 }
@@ -134,7 +149,7 @@ void TxSession::shutdown()
 {
     stopPtt();
     shutdownAudio();
-    m_frameBuilder.reset();
+    m_framer.reset();
     LOG_INFO("TxSession", "shutdown");
 }
 
@@ -182,7 +197,7 @@ bool TxSession::buildInput(const QAudioDeviceInfo& inDev)
 
     m_audioInput = std::make_unique<QAudioInput>(inDev, fmt, this);
     m_audioInput->setVolume(AppConfig::instance().inputVolume() / 100.0);
-    // About 40 ms of audio (but never more than the old 1280 bytes) so the
+    // About 40 ms of audio (but never more than 1280 bytes) so the
     // level meter updates quickly; at 8 kHz mono 16-bit this is 640 bytes.
     m_audioInput->setBufferSize(
         std::min(1280, fmt.sampleRate() * fmt.channelCount() * 2 / 25));
@@ -251,6 +266,13 @@ void TxSession::onMicDataReady()
         diagRawSumSq += sample * sample;
         ++diagCount;
 
+        {
+            const float a = std::fabs(sample);
+            if (a > m_txRawPeak) m_txRawPeak = a;
+            if (a >= 32767.0f)   ++m_txRawClips;
+            ++m_txSamples;
+        }
+
         sample *= INPUT_PAD;
 
         if (m_useAlc) {
@@ -275,7 +297,15 @@ void TxSession::onMicDataReady()
             if (m_alcGain > m_alcGainMax) m_alcGainMax = m_alcGain;
             ++m_alcFrames;
 
+            {
+                const float a = std::fabs(sample);
+                if (a > m_txOutPeak) m_txOutPeak = a;
+                if (a > PEAK_LIMIT)  ++m_txLimited;
+            }
             sample = std::max(-PEAK_LIMIT, std::min(PEAK_LIMIT, sample));
+        } else {
+            const float a = std::fabs(sample);
+            if (a > m_txOutPeak) m_txOutPeak = a;
         }
 
         m_micQueue.push(static_cast<int16_t>(sample));
@@ -385,19 +415,19 @@ void TxSession::playPttBeep()
 // ---------------------------------------------------------------------------
 // startPtt
 // ---------------------------------------------------------------------------
-void TxSession::startPtt(YSFNetwork* network)
+void TxSession::startPtt(ModeNetwork* network)
 {
-    if (!m_audioInput || !network || !m_frameBuilder) {
+    if (!m_audioInput || !network || !m_framer) {
         LOG_WARN("TxSession", "startPtt(): not ready");
         return;
     }
     if (m_running.load() || m_starting) return;
 
     m_network   = network;
-    m_frameBuilder->startStream();
+    m_framer->startStream();
     m_frameCtr  = 0;
 
-    auto hdrFrame = m_frameBuilder->buildHeader();
+    auto hdrFrame = m_framer->buildHeader();
     m_network->sendFrame(toQByteArray(hdrFrame));
     LOG_INFO("TxSession", "TX header sent");
 
@@ -417,6 +447,11 @@ void TxSession::beginCapture()
     m_alcGainMin = 99.0f;       // the ALC summary is per over
     m_alcGainMax = 0.0f;
     m_alcFrames  = 0;
+    m_txRawPeak  = 0.0f;        // so are the level statistics
+    m_txOutPeak  = 0.0f;
+    m_txRawClips = 0;
+    m_txLimited  = 0;
+    m_txSamples  = 0;
     m_running = true;
     { std::lock_guard<std::mutex> lk(m_micMutex); clearQueue(m_micQueue); }
 
@@ -445,7 +480,7 @@ void TxSession::beginCapture()
         if (m_audioInput) m_audioInput->stop();
         m_micDevice = nullptr;
         m_running = false;
-        auto termFrame = m_frameBuilder->buildTerminator();
+        auto termFrame = m_framer->buildTerminator();
         m_network->sendFrame(toQByteArray(termFrame));
         m_network = nullptr;
         return;
@@ -468,8 +503,8 @@ void TxSession::stopPtt()
     if (m_starting) {
         // Released during the beep, before capture began: close the stream.
         m_starting = false;
-        if (m_frameBuilder && m_network) {
-            auto termFrame = m_frameBuilder->buildTerminator();
+        if (m_framer && m_network) {
+            auto termFrame = m_framer->buildTerminator();
             m_network->sendFrame(toQByteArray(termFrame));
             LOG_INFO("TxSession", "PTT released during beep, terminator sent");
         }
@@ -492,8 +527,8 @@ void TxSession::stopPtt()
     if (m_encodeThread.joinable())
         m_encodeThread.join();
 
-    if (m_frameBuilder && m_network) {
-        auto termFrame = m_frameBuilder->buildTerminator();
+    if (m_framer && m_network) {
+        auto termFrame = m_framer->buildTerminator();
         m_network->sendFrame(toQByteArray(termFrame));
         LOG_INFO("TxSession",
                  "TX terminator sent");
@@ -513,12 +548,13 @@ void TxSession::encodeLoop()
     LOG_INFO("TxSession", "encode thread started");
 
     static constexpr std::size_t AMBE_SAMPLES  = 160;
-    static constexpr int         SLOTS_PER_PKT = 5;
+    const std::size_t slotsPerPkt = m_framer->framesPerPacket();
+    const std::size_t frameBytes  = m_framer->frameBytes();
 
     int16_t frame160[AMBE_SAMPLES];
 
-    uint8_t ambeBuffer[SLOTS_PER_PKT][7];
-    int     slotsFilled = 0;
+    std::vector<uint8_t> ambeBuffer(slotsPerPkt * frameBytes, 0);
+    std::size_t slotsFilled = 0;
 
     while (m_running.load()) {
 
@@ -548,13 +584,13 @@ void TxSession::encodeLoop()
         }
         if (encoded.empty()) continue;
 
-        ::memcpy(ambeBuffer[slotsFilled], encoded.data(),
-                 std::min(encoded.size(), std::size_t(7)));
+        ::memcpy(&ambeBuffer[slotsFilled * frameBytes], encoded.data(),
+                 std::min(encoded.size(), frameBytes));
         ++slotsFilled;
 
-        if (slotsFilled == SLOTS_PER_PKT) {
-            auto ysfFrame = m_frameBuilder->buildVoiceFrame(ambeBuffer, m_frameCtr++);
-            m_network->sendFrame(toQByteArray(ysfFrame));
+        if (slotsFilled == slotsPerPkt) {
+            auto voiceFrame = m_framer->buildVoice(ambeBuffer.data(), m_frameCtr++);
+            m_network->sendFrame(toQByteArray(voiceFrame));
             slotsFilled = 0;
         }
     }
@@ -572,6 +608,18 @@ void TxSession::encodeLoop()
             << "  net(raw->out) final="
             << (20.0f * std::log10(m_alcGain * kInputPad)) << " dB";
         LOG_INFO("TxSession", alc.str());
+    }
+    if (m_txSamples > 0) {
+        auto db = [](float peak) {
+            return peak > 0.0f ? 20.0f * std::log10(peak / 32768.0f) : -99.0f;
+        };
+        std::ostringstream lv;
+        lv << std::fixed << std::setprecision(1)
+           << "TX levels: samples=" << m_txSamples
+           << " rawPeak=" << db(m_txRawPeak) << " dBFS rawClips=" << m_txRawClips
+           << " outPeak(before limiter)=" << db(m_txOutPeak)
+           << " dBFS limited=" << m_txLimited;
+        LOG_INFO("TxSession", lv.str());
     }
     LOG_INFO("TxSession", "encode thread exiting");
 }

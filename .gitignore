@@ -2,3 +2,5 @@ build/
 *.bak*
 release/dist/
 *.log
+build_output.txt
+tests/_build/

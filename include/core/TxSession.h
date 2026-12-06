@@ -7,7 +7,7 @@
 //
 // TxSession -- owns the complete TX pipeline:
 //   mic capture -> input pad -> ALC -> peak limiter -> AMBE encode
-//   -> 5-slot packing -> YSF frame send
+//   -> packing (YSF 5 frames, DMR 3 frames) -> frame send
 //
 // Symmetric counterpart to RxSession. PipelineController starts and stops
 // both sessions; neither session knows about the other.
@@ -28,11 +28,11 @@
 #include <vector>
 
 #include "vocoder/AMBEVocoder.h"
-#include "ysf/YSFFrameBuilder.h"
+#include "core/ModeFramer.h"
 
 namespace PiDroid {
 
-class YSFNetwork;
+class ModeNetwork;
 
 class TxSession : public QObject
 {
@@ -47,7 +47,7 @@ public:
     void initialize(const QString& callsign, const QString& deviceName = QString());
 
     // PTT press -- sends header, starts mic capture and encode thread.
-    void startPtt(YSFNetwork* network);
+    void startPtt(ModeNetwork* network);
 
     // PTT release -- joins encode thread, sends terminator.
     void stopPtt();
@@ -79,9 +79,9 @@ private:
     void beginCapture();
 
     AMBEVocoder*  m_vocoder  = nullptr;
-    YSFNetwork*   m_network  = nullptr;
+    ModeNetwork*  m_network  = nullptr;
 
-    std::unique_ptr<YSFFrameBuilder> m_frameBuilder;
+    std::unique_ptr<ModeFramer>      m_framer;
     std::unique_ptr<QAudioInput>     m_audioInput;
     QIODevice*                       m_micDevice = nullptr;
 
@@ -118,6 +118,14 @@ private:
     float    m_alcGainMin  = 99.0f;  // min gain seen this TX session
     float    m_alcGainMax  = 0.0f;   // max gain seen this TX session
     int      m_alcFrames   = 0;      // frames processed this TX session
+
+    // Level statistics for the TX summary line, per over. Written by
+    // onMicDataReady() (main thread), read after the mic is disconnected.
+    float    m_txRawPeak    = 0.0f;  // largest |raw mic sample|
+    float    m_txOutPeak    = 0.0f;  // largest |sample| after pad and ALC, before the limiter
+    unsigned m_txRawClips   = 0;     // raw mic samples at full scale
+    unsigned m_txLimited    = 0;     // samples the ALC peak limiter held back
+    unsigned long m_txSamples = 0;
 
     uint8_t  m_frameCtr = 0;
 };

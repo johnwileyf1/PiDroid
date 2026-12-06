@@ -25,9 +25,12 @@ namespace PiDroid {
  * IMPORTANT: The DVStick30 does NOT append a checksum byte on response frames.
  * Checksums are only used on frames sent TO the stick, not received FROM it.
  *
- * Total frame size = 1 (start) + 2 (length bytes) + len = 3 + len.
- * Length field value = type(1) + opcode(1) + data bytes.
- * Minimum valid length = 2 (type + opcode, no data bytes).
+ * Total frame size = 1 (start) + 2 (length bytes) + 1 (type) + len
+ * = 4 + len. The length field counts the bytes AFTER the type byte
+ * (AMBE-3000 reference Rev 6, section 2). Using 3 + len would cut the last
+ * byte off every reply: harmless for YSF, but it would lose the 9th AMBE
+ * byte of a DMR frame.
+ * Minimum valid length = 1 (opcode only, no data bytes).
  *
  * The AMBEFrame payload emitted by this framer contains:
  *   [0]      type
@@ -94,21 +97,21 @@ void AMBEFramer::process()
         uint16_t len = (static_cast<uint16_t>(buffer_[1]) << 8)
                      |  static_cast<uint16_t>(buffer_[2]);
 
-        // Sanity check -- minimum valid len is 2 (type + opcode)
-        if (len < 2 || len > MAX_FRAME_LEN) {
+        // Sanity check -- minimum valid len is 1 (opcode; type is extra)
+        if (len < 1 || len > MAX_FRAME_LEN) {
             buffer_.erase(buffer_.begin());
             continue;
         }
 
-        // Total frame size: start(1) + len_hi(1) + len_lo(1) + len = 3 + len
-        std::size_t total = 3 + static_cast<std::size_t>(len);
+        // Total frame size: start(1) + len_hi(1) + len_lo(1) + type(1) + len
+        std::size_t total = 4 + static_cast<std::size_t>(len);
 
         if (buffer_.size() < total)
             return;
 
         // Extract payload: type + opcode + data (starts at buffer_[3])
         AMBEFrame f;
-        f.payload.assign(buffer_.begin() + 3, buffer_.begin() + 3 + len);
+        f.payload.assign(buffer_.begin() + 3, buffer_.begin() + total);
         frames_.push(std::move(f));
 
         // Consume the complete frame from the buffer

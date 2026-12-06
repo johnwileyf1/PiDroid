@@ -14,6 +14,7 @@
 
 #include "vocoder/AMBEHardwareModule.h"
 #include "vocoder/AMBEFramer.h"
+#include "vocoder/VocoderProfile.h"
 
 namespace PiDroid {
 
@@ -21,6 +22,11 @@ class AMBEEngine {
 public:
     explicit AMBEEngine(const std::string& devicePath);
     ~AMBEEngine();
+
+    // Select the mode settings (init packets, frame sizes). Default is YSF.
+    // Must be called before open(); ignored once the engine is open.
+    void setProfile(const VocoderProfile& profile);
+    const VocoderProfile& profile() const { return *profile_; }
 
     bool open();
     void close();
@@ -56,6 +62,7 @@ public:
 
 private:
     std::string devicePath_;
+    const VocoderProfile* profile_ = &ysfProfile();
 
     std::unique_ptr<AMBEHardwareModule> hw_;
 

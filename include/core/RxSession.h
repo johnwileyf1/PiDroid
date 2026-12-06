@@ -13,6 +13,7 @@
 #include <QIODevice>
 #include <QQueue>
 #include <QTimer>
+#include "core/PcmGain.h"
 #include <vector>
 #include <cstdint>
 #include <string>
@@ -24,7 +25,7 @@
 #include <chrono>
 #include <memory>
 
-namespace PiDroid { class AMBEEngine; }
+namespace PiDroid { class AMBEEngine; class RxRecorder; }
 
 namespace PiDroid {
 
@@ -86,11 +87,35 @@ public:
     void setMuted(bool m) { muted_ = m; }
     bool muted() const    { return muted_; }
 
+    // Bytes per received AMBE frame: YSF 7 (default), DMR 9. Set before
+    // start(); PipelineController takes it from the vocoder profile.
+    void setFrameBytes(std::size_t n);
+    std::size_t frameBytes() const { return frameBytes_.load(); }
+
+    // Software volume on the decoded audio, in dB (0 = unchanged). PipelineController
+    // sets it per mode: 0 for YSF, the [DMR] rxGainDb setting for DMR.
+    void setGainDb(int db) { gainDb_ = db; gain_ = dbToLinear(db); }
+    int  gainDb() const    { return gainDb_.load(); }
+
+    // Playback cushion sizes used at start() (see core/PlaybackBuffer.h). The
+    // PIDROID_RX_*_MS environment variables still override them for testing.
+    void setPlayback(int jitterMs, int prerollMs, int refillMs)
+    { defJitterMs_ = jitterMs; defPrerollMs_ = prerollMs; defRefillMs_ = refillMs; }
+
+    // Spacing of network packets, for the receive statistics only (it does not
+    // change playback): YSF 100 ms (5 frames), DMR 60 ms (3 frames).
+    void setPacketMs(int ms) { packetMs_ = ms < 20 ? 20 : ms; }
+
     void streamStart(const QString& src);
     void streamEnd();
 
-    // Slot for YSFNetwork::ambeFrameReceived: queues one 7-byte AMBE frame.
+    // Slot for ModeNetwork::ambeFrameReceived: queues one AMBE frame.
     void onAmbeFrameReceived(const QByteArray& frame);
+
+    // Slot for ModeNetwork::ambeFrameConcealed: one 20 ms frame is missing.
+    // The two arguments choose one of four fills (see RxSession.cpp and
+    // core/RxTickPlan.h). Either way the timeline stays whole.
+    void onAmbeFrameConcealed(const QByteArray& repeat, bool plc);
 
 signals:
     // RMS level (dBFS) of each decoded 20 ms audio frame, for the GUI
@@ -107,21 +132,41 @@ private:
     void startOutputDevice();
     void feedTick();
     void appendAmbeBytes(const uint8_t* ambe, std::size_t len);
+    void recNote(const std::string& text);   // a note for the recording (any thread)
 
     AMBEEngine*                   engine_;
     std::unique_ptr<PcmBuffer>    pcmBuf_;
     std::unique_ptr<QAudioOutput> audioOutput_;
     std::atomic<bool>             running_{false};
     std::atomic<bool>             muted_{false};
+    static constexpr std::size_t  kMaxFrameBytes = 16;
+    std::atomic<std::size_t>      frameBytes_{7};
+    std::atomic<int>              packetMs_{100};
+    std::atomic<int>              gainDb_{0};
+    int                           defJitterMs_  = 80;     // YSF values until
+    int                           defPrerollMs_ = 200;    // setPlayback() says
+    int                           defRefillMs_  = 120;    // otherwise
+    std::atomic<float>            gain_{1.0f};
+    std::atomic<unsigned>         m_statLimited{0};   // samples held at full scale
+    std::atomic<bool>             m_levelReset{false}; // new stream: leveler starts over
+    std::atomic<float>            m_agcDb{0.0f};       // leveler gain, for the summary
     bool                          outputIsDefault_ = true;
     std::string                   activeSource_;
 
-    // appendAmbeBytes() enqueues, decodeThread() dequeues 7 at a time.
+    // appendAmbeBytes() enqueues, decodeThread() dequeues frameBytes_ at a time.
     std::queue<uint8_t>     m_rxcodecq;
+    std::queue<uint8_t>     m_rxkindq;   // one entry per queued frame, an RxTickPlan::Kind: 0 = decode it, 1 = play silence, 2 = old mode 3 (send to the chip, play the pitch fill), 3 = play the pitch fill, chip left alone
     std::mutex              m_codecMutex;
     std::condition_variable m_codecCv;
 
     std::thread m_decodeThread;
+
+    // Recording for analysis (PIDROID_RX_RECORD=1): opened at the first
+    // start(), written by the decode thread only, closed with the object.
+    // Notes from the main thread wait in m_recNotes until the next tick.
+    std::unique_ptr<RxRecorder> m_rec;
+    std::mutex                  m_recMutex;
+    std::vector<std::string>    m_recNotes;
 
     // ---- receive timing statistics (one summary line per stream) ----
     using StatClock = std::chrono::steady_clock;
@@ -141,12 +186,16 @@ private:
     double                m_statDevSumMs    = 0.0;  // sum |gap - 100 ms|
     std::size_t           m_statMaxAmbeQ    = 0;    // bytes
     std::atomic<bool>     m_statLive{false};
+    // Level of the decoded audio over the stream, before the software gain
+    // (written by the decode thread under m_statMutex).
+    double                m_statSumSq       = 0.0;  // sum of squared samples
+    unsigned long long    m_statSamples     = 0;
+    int                   m_statPeak        = 0;    // largest |sample|
     std::atomic<unsigned> m_statSinkIdle{0};
 
     // ---- steady-feed playback (main thread only) ----
     QIODevice*            outDev_          = nullptr;
     QTimer*               m_feedTimer      = nullptr;
-    bool                  jitterOn_        = true;
     int                   m_jitterTargetMs = 80;    // sink fill
     int                   m_prerollMs      = 200;   // queued before a stream plays
     int                   m_refillMs       = 120;   // re-queued after an underrun

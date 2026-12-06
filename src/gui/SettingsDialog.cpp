@@ -171,7 +171,16 @@ SettingsDialog::SettingsDialog(QWidget* parent)
             this, &SettingsDialog::reject);
 
     // Tooltips (patch 11)
+    ui->cmbMode->setToolTip(tr("Choose the mode PiDroid opens in, or have it ask each time. Switch modes any time with the buttons at the bottom of the main window."));
     ui->txtCallsign->setToolTip(tr("Your amateur radio callsign. Required to link."));
+    ui->spinDmrId->setToolTip(tr("Your DMR ID (the number from RadioID.net). Required to log in."));
+    ui->spinDmrTalkgroup->setToolTip(tr("The talkgroup to listen to, for example 91. (none) listens only to the static talkgroups set on your BrandMeister account."));
+    ui->txtDmrPassword->setToolTip(tr("Your BrandMeister hotspot security password (from your BrandMeister account). Required to log in."));
+    ui->txtDmrHost->setToolTip(tr("BrandMeister master server. Host name or IP address. 3102 is an example; choose the master for your region."));
+    ui->spinDmrPort->setToolTip(tr("Master port. BrandMeister Rewind masters use 54006."));
+    ui->spinDmrBuffer->setToolTip(tr("Received audio queued before a DMR call starts playing. More smooths out a poor internet path but delays the start of each call."));
+    ui->chkDmrConnectAtStart->setToolTip(tr("Log in to the DMR master as soon as PiDroid starts in DMR mode. Needs your DMR ID and password."));
+    ui->chkDmrLookup->setToolTip(tr("Show the callsign and name for each DMR ID heard, using RadioID.net. Only the DMR ID is sent. Answers are kept on this computer for up to two weeks."));
     ui->cmbReflector->setToolTip(tr("Type part of a name or number to search, or pick from the list."));
     ui->txtHost->setToolTip(tr("Reflector host name or IP address."));
     ui->spinPort->setToolTip(tr("Reflector port. YSF reflectors normally use 42000."));
@@ -188,6 +197,11 @@ SettingsDialog::SettingsDialog(QWidget* parent)
 }
 
 SettingsDialog::~SettingsDialog() { delete ui; }
+
+void SettingsDialog::setFirstRun(bool firstRun)
+{
+    ui->lblWelcome->setVisible(firstRun);
+}
 
 QString SettingsDialog::friendlyDeviceName(const QString& rawName)
 {
@@ -216,12 +230,7 @@ void SettingsDialog::startDeviceEnumeration()
 {
     // Asking PipeWire/PulseAudio for its device list is an IPC round trip and
     // can stall. Do it on a worker thread so the main window (and its meters)
-    // keep running. PIDROID_SETTINGS_SYNC=1 restores the old blocking behaviour.
-    if (qEnvironmentVariableIntValue("PIDROID_SETTINGS_SYNC") != 0) {
-        const DeviceLists l = enumerateDevices();
-        applyDeviceLists(l.inputs, l.outputs, l.elapsedMs);
-        return;
-    }
+    // keep running.
 
     // The Advanced pickers need the full lists; keep them off until they land.
     ui->btnAdvancedInput->setEnabled(false);
@@ -274,6 +283,21 @@ void SettingsDialog::applyDeviceLists(const QStringList& inputs,
 void SettingsDialog::loadFromConfig()
 {
     AppConfig& cfg = AppConfig::instance();
+    ui->cmbMode->setCurrentIndex(cfg.startMode() == StartMode::Ysf ? 1
+                               : cfg.startMode() == StartMode::Dmr ? 2 : 0);
+    ui->spinDmrId->setValue(int(cfg.dmrId()));
+    ui->spinDmrTalkgroup->setValue(int(cfg.dmrTalkgroup()));
+    ui->txtDmrHost->setText(cfg.dmrHost());
+    ui->txtDmrPassword->setText(cfg.dmrPassword());
+    ui->lblDmrNote->setText(
+        tr("The password is saved in the settings file (pidroid.ini) as plain "
+           "text, readable only by you. Clear the box to remove it.\n"
+           "The master shown is only an example. Choose the BrandMeister master "
+           "for your region."));
+    ui->chkDmrConnectAtStart->setChecked(cfg.dmrConnectAtStart());
+    ui->spinDmrPort->setValue(cfg.dmrPort());
+    ui->spinDmrBuffer->setValue(cfg.dmrRxBufferMs());
+    ui->chkDmrLookup->setChecked(cfg.dmrLookup());
     ui->txtCallsign->setText(cfg.callsign());
     ui->txtHost->setText(cfg.host());
     ui->spinPort->setValue(cfg.port());
@@ -351,6 +375,17 @@ void SettingsDialog::onAdvancedOutputClicked()
 void SettingsDialog::onAccepted()
 {
     AppConfig& cfg = AppConfig::instance();
+    cfg.setStartMode(ui->cmbMode->currentIndex() == 1 ? StartMode::Ysf
+                   : ui->cmbMode->currentIndex() == 2 ? StartMode::Dmr
+                   : StartMode::Ask);
+    cfg.setDmrId(quint32(ui->spinDmrId->value()));
+    cfg.setDmrTalkgroup(quint32(ui->spinDmrTalkgroup->value()));
+    cfg.setDmrHost(ui->txtDmrHost->text());
+    cfg.setDmrPassword(ui->txtDmrPassword->text());
+    cfg.setDmrPort(static_cast<quint16>(ui->spinDmrPort->value()));
+    cfg.setDmrRxBufferMs(ui->spinDmrBuffer->value());
+    cfg.setDmrLookup(ui->chkDmrLookup->isChecked());
+    cfg.setDmrConnectAtStart(ui->chkDmrConnectAtStart->isChecked());
     cfg.setCallsign(ui->txtCallsign->text());
     cfg.setHost(ui->txtHost->text());
     cfg.setPort(static_cast<quint16>(ui->spinPort->value()));

@@ -5,6 +5,7 @@
 // src/ysf/YsfReflectorList.cpp
 
 #include "app/Version.h"
+#include "app/PiPaths.h"
 #include "ysf/YsfReflectorList.h"
 #include "utils/LogMacros.h"
 
@@ -40,7 +41,7 @@ YsfReflectorList::YsfReflectorList(QObject* parent)
 
 QString YsfReflectorList::cachePath()
 {
-    return QDir::homePath() + "/.config/pidroid/YSFHosts.txt";
+    return PiPaths::configRoot() + "/pidroid/YSFHosts.txt";
 }
 
 QVector<YsfReflector> YsfReflectorList::parse(const QByteArray& data)

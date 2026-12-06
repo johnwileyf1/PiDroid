@@ -4,6 +4,7 @@
 
 #pragma once
 #include <QObject>
+#include <QTimer>
 #include <memory>
 #include "vocoder/AMBEVocoder.h"
 
@@ -11,7 +12,7 @@ namespace PiDroid {
 
 class TxSession;
 class RxSession;
-class YSFNetwork;
+class ModeNetwork;
 
 class PipelineController : public QObject
 {
@@ -29,21 +30,25 @@ signals:
     void txStateChanged(bool active);
     void rxStateChanged(bool active);
 
-    // Relayed from YSFNetwork: a station's transmission begins / ends.
+    // Relayed from the mode network: a station's transmission begins / ends.
     void rxStreamStarted(const QString& src);
     void rxStreamEnded();
 
-    // Relayed from YSFNetwork -- fired on each received header frame.
+    // Relayed from the mode network -- fired on each received header frame.
     void callInfoUpdated(const QString& src,
                          const QString& dst,
                          uint8_t        callMode);
 
-    // Relayed from YSFNetwork -- fired once after successful connect.
+    // DMR only: the talker alias (callsign and first name) of the current
+    // speaker. It can arrive just before the call's header, or during the call.
+    void talkerAlias(const QString& text);
+
+    // Relayed from the mode network -- fired once after successful connect.
     void connectionInfo(const QString& host,
                         quint16        port,
                         quint16        localPort);
 
-    // Relayed from YSFNetwork -- fired once registration is first
+    // Relayed from the mode network -- fired once registration is first
     // confirmed and again on every keepalive tick thereafter.
     void connectionHealthChanged(bool registered, int staleSeconds);
 
@@ -71,7 +76,13 @@ private:
     std::unique_ptr<AMBEVocoder> m_vocoder;
     std::unique_ptr<TxSession>   m_txSession;
     std::unique_ptr<RxSession>   m_rxSession;
-    std::unique_ptr<YSFNetwork>  m_ysfNetwork;
+    std::unique_ptr<ModeNetwork> m_network;
+
+    // PTT state. m_txKeyed is true from an accepted key-up to its release, so
+    // a refused key-up (busy channel, not logged in) leaves the receiver alone.
+    // DMR has a transmit time-out: m_txLimit ends an over that runs too long.
+    bool    m_txKeyed = false;
+    QTimer* m_txLimit = nullptr;
 };
 
 } // namespace PiDroid

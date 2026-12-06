@@ -27,11 +27,19 @@ QPushButton#btnConnect { background:#14A89A; border-color:#2DD4BF; color:#06201C
 QPushButton#btnConnect:disabled { background:#163640; color:#5C7C81; border-color:#173038; }
 QPushButton#btnPtt { background:#4A1F22; border:2px solid #F0524F; border-radius:14px; font-size:22px; font-weight:bold; min-height:64px; }
 QPushButton#btnPtt:pressed { background:#F0524F; color:#1A0707; }
-QTextEdit, QPlainTextEdit, QLineEdit, QComboBox, QSpinBox, QListWidget, QTableWidget {
+QTextEdit, QPlainTextEdit, QLineEdit, QComboBox, QSpinBox, QDateEdit, QTimeEdit, QListWidget, QTableWidget {
     background:#0F2429; border:1px solid #1E4A52; border-radius:8px; padding:4px;
     selection-background-color:#14A89A; }
 QTextEdit { font-family:monospace; font-size:12px; }
 QComboBox QAbstractItemView { background:#0F2429; selection-background-color:#14A89A; }
+QCalendarWidget QWidget#qt_calendar_navigationbar { background:#112A31; }
+QCalendarWidget QWidget { alternate-background-color:#112A31; }
+QCalendarWidget QToolButton { background:#163640; color:#E6F4F1; border:none; border-radius:6px; padding:4px 8px; }
+QCalendarWidget QToolButton:hover { background:#1E4A52; }
+QCalendarWidget QMenu { background:#112A31; color:#E6F4F1; }
+QCalendarWidget QAbstractItemView:enabled { background:#0F2429; color:#E6F4F1;
+    selection-background-color:#14A89A; selection-color:#06201C; }
+QCalendarWidget QAbstractItemView:disabled { color:#5C7C81; }
 QTabWidget::pane { border:1px solid #1E4A52; border-radius:8px; }
 QTabBar::tab { background:#112A31; padding:6px 14px; border:1px solid #1E4A52;
     border-top-left-radius:8px; border-top-right-radius:8px; }

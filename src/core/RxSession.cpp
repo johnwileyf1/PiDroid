@@ -10,6 +10,11 @@
 #include "utils/Logger.h"
 #include "utils/LogMacros.h"
 #include "core/AudioDeviceSelect.h"
+#include "core/RxLeveler.h"
+#include "core/PitchConcealer.h"
+#include "core/RxRecorder.h"
+#include "core/RxRecordPath.h"
+#include "core/RxTickPlan.h"
 
 #include <QAudioDeviceInfo>
 #include <cstring>
@@ -17,6 +22,7 @@
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 
 namespace PiDroid {
 
@@ -172,6 +178,13 @@ RxSession::RxSession(QObject* parent, AMBEEngine* engine)
     LOG_INFO("RxSession", "constructed");
 }
 
+void RxSession::setFrameBytes(std::size_t n)
+{
+    if (running_.load()) return;          // fixed for the life of a session
+    if (n < 1 || n > kMaxFrameBytes) return;
+    frameBytes_ = n;
+}
+
 void RxSession::initializeAudio(const QString& outputDeviceName)
 {
     if (running_.load()) return;
@@ -228,16 +241,8 @@ bool RxSession::buildOutput(const QAudioDeviceInfo& outDev)
     audioOutput_ = std::make_unique<QAudioOutput>(outDev, actualFmt, this);
     audioOutput_->setVolume(AppConfig::instance().outputVolume() / 100.0);
 
-    // Audio output buffer. Default 200 ms. Override for A/B testing with
-    // the PIDROID_RX_BUFFER_MS environment variable (40-4000).
-    int bufMs = 200;
-    {
-        const QByteArray env = qgetenv("PIDROID_RX_BUFFER_MS");
-        bool ok = false;
-        const int v = env.toInt(&ok);
-        if (!env.isEmpty() && ok && v >= 40 && v <= 4000)
-            bufMs = v;
-    }
+    // Audio output buffer, 200 ms.
+    const int bufMs = 200;
     int bufBytes = actualFmt.sampleRate() *
                    actualFmt.channelCount() *
                    (actualFmt.sampleSize() / 8) * bufMs / 1000;
@@ -279,33 +284,21 @@ void RxSession::start()
 {
     if (running_.load()) return;
 
-    jitterOn_ = (qgetenv("PIDROID_RX_JITTER") != "0");
     // m_jitterTargetMs = audio kept queued inside the sound-system stream
     // (it only grants ~120 ms). The network cushion is held in PcmBuffer:
-    //   PIDROID_RX_JITTER_MS   sink fill, ms        (40-400, default 80)
-    //   PIDROID_RX_PREROLL_MS  queued before a new stream plays (40-600, default 200)
-    //   PIDROID_RX_REFILL_MS   re-queued after an underrun      (40-600, default 120)
-    m_jitterTargetMs = 80;
-    m_prerollMs      = 200;
-    m_refillMs       = 120;
-    {
-        bool ok = false;
-        int v = qgetenv("PIDROID_RX_JITTER_MS").toInt(&ok);
-        if (ok && v >= 40 && v <= 400)
-            m_jitterTargetMs = v;
-        v = qgetenv("PIDROID_RX_PREROLL_MS").toInt(&ok);
-        if (ok && v >= 40 && v <= 600)
-            m_prerollMs = v;
-        v = qgetenv("PIDROID_RX_REFILL_MS").toInt(&ok);
-        if (ok && v >= 40 && v <= 600)
-            m_refillMs = v;
-    }
+    // sink fill, preroll (queued before a new stream plays) and refill
+    // (re-queued after an underrun). The values come from setPlayback():
+    // YSF 80 / 200 / 120, DMR from its setting.
+    m_jitterTargetMs = defJitterMs_;
+    m_prerollMs      = defPrerollMs_;
+    m_refillMs       = defRefillMs_;
     m_prerollMs = std::max(m_prerollMs, m_jitterTargetMs);
     m_refillMs  = std::min(std::max(m_refillMs, m_jitterTargetMs), m_prerollMs);
 
     {
         std::lock_guard<std::mutex> lk(m_codecMutex);
         while (!m_rxcodecq.empty()) m_rxcodecq.pop();
+        while (!m_rxkindq.empty())  m_rxkindq.pop();
     }
 
     if (!audioOutput_ || !pcmBuf_) {
@@ -339,6 +332,22 @@ void RxSession::start()
     }
     running_ = true;
 
+    // Recording for analysis (PIDROID_RX_RECORD=1, see core/RxRecorder.h): one
+    // set of files per program run, kept open across transmissions.
+    if (!m_rec) {
+        const QString base = rxRecordBase();
+        if (!base.isEmpty()) {
+            auto r = std::make_unique<RxRecorder>();
+            if (r->open(base.toStdString())) {
+                m_rec = std::move(r);
+                LOG_INFO("RxSession", "recording received audio to " + base.toStdString() +
+                         "_played.wav, _chip.wav, _marks.txt");
+            } else {
+                LOG_WARN("RxSession", "cannot write the recording " + base.toStdString() + "_*.wav");
+            }
+        }
+    }
+
     m_feeding       = false;
     m_modelFillMs   = 0.0;
     m_streamActive  = false;
@@ -346,7 +355,7 @@ void RxSession::start()
     m_feedRebuilds  = 0;
     m_rebuilding    = false;
     m_feedLast      = StatClock::now();
-    if (jitterOn_ && outDev_) {
+    if (outDev_) {
         if (!m_feedTimer) {
             m_feedTimer = new QTimer(this);
             m_feedTimer->setTimerType(Qt::PreciseTimer);
@@ -357,7 +366,7 @@ void RxSession::start()
         m_feedTimer->start();
     }
     LOG_INFO("RxSession", std::string("playback mode=") +
-             ((jitterOn_ && outDev_) ? "push" : "pull") +
+             (outDev_ ? "push" : "pull") +
              " sinkFill=" + std::to_string(m_jitterTargetMs) + "ms preroll=" +
              std::to_string(m_prerollMs) + "ms refill=" +
              std::to_string(m_refillMs) + "ms");
@@ -387,6 +396,7 @@ void RxSession::stop()
     {
         std::lock_guard<std::mutex> lk(m_codecMutex);
         while (!m_rxcodecq.empty()) m_rxcodecq.pop();
+        while (!m_rxkindq.empty())  m_rxkindq.pop();
     }
 
     activeSource_.clear();
@@ -399,6 +409,7 @@ void RxSession::streamStart(const QString& src)
     const std::string srcStd = src.toStdString();
     activeSource_ = srcStd;
     LOG_INFO("RxSession", "stream start from " + srcStd);
+    recNote("stream start " + srcStd);
     statBegin();
     m_streamActive  = true;
     m_feedUnderruns = 0;
@@ -415,6 +426,7 @@ void RxSession::streamStart(const QString& src)
 void RxSession::streamEnd()
 {
     LOG_INFO("RxSession", "stream end from " + activeSource_);
+    recNote("stream end " + activeSource_);
     m_streamActive = false;
     statEnd();
     activeSource_.clear();
@@ -436,10 +448,48 @@ void RxSession::appendAmbeBytes(const uint8_t* ambe, std::size_t len)
         std::lock_guard<std::mutex> lk(m_codecMutex);
         for (std::size_t i = 0; i < len; ++i)
             m_rxcodecq.push(ambe[i]);
+        const std::size_t fb = frameBytes_.load();
+        for (std::size_t i = 0; i < (len + fb - 1) / fb; ++i)
+            m_rxkindq.push(0);
         depth = m_rxcodecq.size();
     }
     m_codecCv.notify_one();
     statPacket(depth);
+}
+
+// A frame never arrived. Four ways to fill it (see ModeNetwork.h, DmrNetwork.h
+// and core/RxTickPlan.h):
+//   repeat non-empty, plc false: the last good frame is decoded like any other
+//   repeat empty,     plc false: a marker for 20 ms of silence
+//   repeat non-empty, plc true:  the frame is sent to the chip,
+//                                its audio is thrown away and the speech just
+//                                played is carried on
+//   repeat empty,     plc true:  the speech just played is carried on and the
+//                                chip is left alone
+// Not counted as a received packet.
+void RxSession::onAmbeFrameConcealed(const QByteArray& repeat, bool plc)
+{
+    if (!running_.load()) return;
+    const std::size_t fb = frameBytes_.load();
+    const bool haveFrame = repeat.size() >= int(fb);
+    const uint8_t kind = haveFrame ? (plc ? uint8_t(RxTickPlan::FeedAndPitch) : uint8_t(RxTickPlan::Decode))
+                                   : (plc ? uint8_t(RxTickPlan::Pitch)        : uint8_t(RxTickPlan::Silence));
+    {
+        std::lock_guard<std::mutex> lk(m_codecMutex);
+        for (std::size_t i = 0; i < fb; ++i)
+            m_rxcodecq.push(haveFrame ? uint8_t(repeat[int(i)]) : uint8_t(0));
+        m_rxkindq.push(kind);
+    }
+    m_codecCv.notify_one();
+}
+
+// A note for the recording, from the main thread. The decode thread writes it
+// at its next tick, so the position in the files is right to within 20 ms.
+void RxSession::recNote(const std::string& text)
+{
+    if (!m_rec) return;
+    std::lock_guard<std::mutex> lk(m_recMutex);
+    if (m_recNotes.size() < 256) m_recNotes.push_back(text);
 }
 
 // ---------------------------------------------------------------------------
@@ -460,11 +510,26 @@ void RxSession::decodeThread()
 {
     LOG_INFO("RxSession", "decode thread started");
 
+    // Receive leveler (see RxLeveler.h).
+    RxLeveler      leveler;
+    PitchConcealer concealer;
+    RxTickPlan     plan;              // keeps chip replies and fills in the order the frames were taken
+    RxRecorder*    rec = m_rec.get(); // null unless PIDROID_RX_RECORD is set
+    {
+        char b[160];
+        std::snprintf(b, sizeof(b),
+                      "RX leveler: %s (target %.0f dBFS, gain %+.0f..%+.0f dB)",
+                      leveler.enabled() ? "on" : "off",
+                      double(RxLeveler::kTargetDb),
+                      double(RxLeveler::kMinGainDb), double(RxLeveler::kMaxGainDb));
+        LOG_INFO("RxSession", b);
+    }
+
     using clock = std::chrono::steady_clock;
     using ms    = std::chrono::milliseconds;
     constexpr ms TICK_INTERVAL{20};
 
-    static constexpr std::size_t AMBE_FRAME_BYTES = 7;
+    const std::size_t AMBE_FRAME_BYTES = frameBytes_.load();
 
     // Flush any stale chip output before the first request
     if (engine_) {
@@ -474,12 +539,27 @@ void RxSession::decodeThread()
     while (running_.load()) {
 
         auto tickStart = clock::now();
+        plan.beginTick();
+
+        if (m_levelReset.exchange(false))
+            leveler.reset();
+
+        if (rec) {                    // notes from the main thread: call start and end, underruns
+            std::vector<std::string> notes;
+            {
+                std::lock_guard<std::mutex> nl(m_recMutex);
+                notes.swap(m_recNotes);
+            }
+            for (const std::string& n : notes) rec->mark(n);
+        }
 
         // --- STEP 1: SEND ---
-        // Dequeue one 7-byte AMBE frame and send to chip (non-blocking).
+        // Dequeue one AMBE frame (YSF 7 bytes, DMR 9) and send to chip
+        // (non-blocking).
         {
-            uint8_t ambe[AMBE_FRAME_BYTES] = {0};
+            uint8_t ambe[kMaxFrameBytes] = {0};
             bool gotFrame = false;
+            uint8_t kind = 0;
 
             {
                 std::lock_guard<std::mutex> lk(m_codecMutex);
@@ -488,13 +568,19 @@ void RxSession::decodeThread()
                         ambe[i] = m_rxcodecq.front();
                         m_rxcodecq.pop();
                     }
+                    if (!m_rxkindq.empty()) {
+                        kind = m_rxkindq.front();
+                        m_rxkindq.pop();
+                    }
                     gotFrame = true;
                 }
             }
 
-            if (gotFrame && engine_) {
+            // A real frame (or a repeat that is to be decoded) goes to the chip.
+            // A silence or pitch fill does not; it is played in STEP 3 when
+            // its turn comes.
+            if (gotFrame && plan.onDequeued(kind) && engine_)
                 engine_->decodeAsync(ambe, AMBE_FRAME_BYTES);
-            }
         }
 
         // --- STEP 2: RECEIVE ---
@@ -504,7 +590,47 @@ void RxSession::decodeThread()
         if (engine_) {
             int16_t pcm[160];
             std::size_t outSamples = 0;
-            if (engine_->getAudio(pcm, outSamples) && outSamples > 0) {
+            const bool gotAudio = engine_->getAudio(pcm, outSamples) && outSamples > 0;
+            if (gotAudio) {
+                if (rec) rec->chip(pcm, outSamples);
+                const uint8_t replyKind = plan.onReply();
+                if (replyKind == RxTickPlan::FeedAndPitch) {
+                    // The old mode 3: the chip's audio is not used. Carry on
+                    // from the speech just played, at the level it had.
+                    concealer.conceal(pcm, outSamples);
+                    leveler.afterConcealed(pcm[outSamples - 1]);
+                    if (rec) rec->played(pcm, outSamples, 'p');
+                    if (muted_.load()) {
+                        int16_t silent[160] = {0};
+                        pcmBuf_->push(silent, outSamples);
+                    } else {
+                        pcmBuf_->push(pcm, outSamples);
+                    }
+                    outSamples = 0;
+                }
+            }
+            if (gotAudio && outSamples > 0) {
+                // Level of the chip output, before the software gain, for the
+                // stream summary (average and peak).
+                {
+                    int    pk = 0;
+                    double ss = 0.0;
+                    for (std::size_t i = 0; i < outSamples; ++i) {
+                        const int a = std::abs(int(pcm[i]));
+                        if (a > pk) pk = a;
+                        ss += double(pcm[i]) * double(pcm[i]);
+                    }
+                    std::lock_guard<std::mutex> sl(m_statMutex);
+                    if (m_statActive) {
+                        m_statSumSq   += ss;
+                        m_statSamples += outSamples;
+                        if (pk > m_statPeak) m_statPeak = pk;
+                    }
+                }
+                m_statLimited += leveler.process(pcm, outSamples, gain_.load());
+                m_agcDb = leveler.gainDb();
+                concealer.feed(pcm, outSamples);        // what was played, for the next gap
+                if (rec) rec->played(pcm, outSamples, 'r');
                 if (muted_.load()) {
                     // Muted: same amount of audio, but silent, so buffering
                     // and timing are unchanged. The meter below still reads
@@ -525,6 +651,30 @@ void RxSession::decodeThread()
             }
         }
 
+        // --- STEP 3: FILLS ---
+        // A lost frame that is not sent to the chip is played here, when its
+        // turn has come: after the chip's reply to the frame before it and
+        // before the reply to the frame after it (RxTickPlan keeps the order).
+        for (uint8_t f = plan.nextFill(); f != RxTickPlan::kNone; f = plan.nextFill()) {
+            int16_t fill[160];
+            if (f == RxTickPlan::Pitch) {
+                // Carry on from the speech just played; the chip is left alone.
+                concealer.conceal(fill, 160);
+                leveler.afterConcealed(fill[159]);
+            } else {
+                leveler.silence(fill, 160);
+            }
+            if (rec) rec->played(fill, 160, f == RxTickPlan::Pitch ? 'p' : 's');
+            if (pcmBuf_) {
+                if (muted_.load()) {
+                    int16_t silent[160] = {0};
+                    pcmBuf_->push(silent, 160);
+                } else {
+                    pcmBuf_->push(fill, 160);
+                }
+            }
+        }
+
         // --- TICK RATE LIMIT ---
         auto elapsed = clock::now() - tickStart;
         if (elapsed < TICK_INTERVAL) {
@@ -532,6 +682,9 @@ void RxSession::decodeThread()
         }
     }
 
+    if (plan.lostReplies() > 0)
+        LOG_WARN("RxSession", "decode thread: " + std::to_string(plan.lostReplies()) +
+                 " chip reply(ies) never arrived");
     LOG_INFO("RxSession", "decode thread stopped");
 }
 
@@ -539,13 +692,17 @@ void RxSession::decodeThread()
 // ---------------------------------------------------------------------------
 // Receive timing statistics. One INFO line per stream, written at stream end:
 //   pkts / expected  network packets seen vs. what the duration implies
-//                    (100 ms apart); a shortfall means packets were lost
-//   maxGap, gaps>130 longest arrival gap, and how many were late
-//   jitter           average |gap - 100 ms|
+//                    (YSF 100 ms apart, DMR 60 ms); a shortfall means packets
+//                    were lost
+//   maxGap, gaps>    longest arrival gap, and how many were over 1.3 x the
+//                    packet spacing (130 ms YSF, 78 ms DMR)
+//   jitter           average |gap - packet spacing|
 //   ambeQ(max)       deepest the AMBE queue got, in 7-byte frames
 //   pcmQ(max)        deepest the decoded-audio queue got, in ms
 //   sinkIdle         times the audio output ran dry during the stream
 //   zeroReads        times the audio output asked and got nothing
+//   rxAvg, rxPeak    level of the decoded audio before the software gain:
+//                    average (RMS) and highest sample, in dBFS
 // ---------------------------------------------------------------------------
 void RxSession::statBeginLocked()
 {
@@ -560,6 +717,11 @@ void RxSession::statBeginLocked()
     m_statDevSumMs    = 0.0;
     m_statMaxAmbeQ    = 0;
     m_statSinkIdle    = 0;
+    m_statLimited     = 0;
+    m_levelReset      = true;
+    m_statSumSq       = 0.0;
+    m_statSamples     = 0;
+    m_statPeak        = 0;
     m_statLive        = true;
     if (pcmBuf_) {
         pcmBuf_->takeMaxDepth();     // discard anything left over
@@ -576,6 +738,7 @@ void RxSession::statBegin()
 void RxSession::statPacket(std::size_t ambeQueuedBytes)
 {
     const auto now = StatClock::now();
+    const double pktMs = double(packetMs_.load());
     std::lock_guard<std::mutex> lk(m_statMutex);
 
     if (!m_statActive)
@@ -597,9 +760,9 @@ void RxSession::statPacket(std::size_t ambeQueuedBytes)
             std::chrono::duration<double, std::milli>(now - m_statLastPkt).count();
         if (gapMs > m_statMaxGapMs)
             m_statMaxGapMs = gapMs;
-        if (gapMs > 130.0)
+        if (gapMs > 1.3 * pktMs)
             ++m_statGapsOver130;
-        m_statDevSumMs += std::fabs(gapMs - 100.0);
+        m_statDevSumMs += std::fabs(gapMs - pktMs);
     }
     m_statLastPkt = now;
     ++m_statPackets;
@@ -620,21 +783,30 @@ void RxSession::statEnd()
     const unsigned    zeroReads = pcmBuf_ ? pcmBuf_->takeZeroReads() : 0;
     const double jitterMs =
         m_statPackets > 1 ? m_statDevSumMs / double(m_statPackets - 1) : 0.0;
+    const double pktMs = double(packetMs_.load());
 
-    char buf[256];
+    const double avgDb = m_statSamples > 0
+        ? 10.0 * std::log10(m_statSumSq / double(m_statSamples) / (32768.0 * 32768.0) + 1e-12)
+        : -99.0;
+    const double peakDb = m_statPeak > 0
+        ? 20.0 * std::log10(double(m_statPeak) / 32768.0) : -99.0;
+
+    char buf[480];
     std::snprintf(buf, sizeof(buf),
                   "RX summary: dur=%.1fs pkts=%u (~%.0f expected) "
-                  "maxGap=%.0fms gaps>130ms=%u jitter=%.1fms "
-                  "ambeQ(max)=%u frames pcmQ(max)=%ums sinkIdle=%u zeroReads=%u",
-                  durS, m_statPackets, durS * 10.0,
-                  m_statMaxGapMs, m_statGapsOver130, jitterMs,
-                  unsigned(m_statMaxAmbeQ / 7), unsigned(pcmDepth / 8),
-                  m_statSinkIdle.load(), zeroReads);
+                  "maxGap=%.0fms gaps>%.0fms=%u jitter=%.1fms "
+                  "ambeQ(max)=%u frames pcmQ(max)=%ums sinkIdle=%u zeroReads=%u "
+                  "rxAvg=%.1fdBFS rxPeak=%.1fdBFS gain=%+ddB agc=%+.1fdB limited=%u",
+                  durS, m_statPackets, durS * 1000.0 / pktMs,
+                  m_statMaxGapMs, 1.3 * pktMs, m_statGapsOver130, jitterMs,
+                  unsigned(m_statMaxAmbeQ / frameBytes_.load()), unsigned(pcmDepth / 8),
+                  m_statSinkIdle.load(), zeroReads,
+                  avgDb, peakDb, gainDb_.load(), double(m_agcDb.load()), m_statLimited.load());
     LOG_INFO("RxSession", buf);
     std::snprintf(buf, sizeof(buf),
                   "RX jitter: mode=%s sinkFill=%dms preroll=%dms refill=%dms "
                   "underruns=%u rebuilds=%u",
-                  (jitterOn_ && outDev_) ? "push" : "pull",
+                  outDev_ ? "push" : "pull",
                   m_jitterTargetMs, m_prerollMs, m_refillMs,
                   m_feedUnderruns, m_feedRebuilds);
     LOG_INFO("RxSession", buf);
@@ -661,28 +833,16 @@ void RxSession::startOutputDevice()
     // as well, and it overrides setBufferSize(), which leaves playback with
     // only about 40 ms of buffer. Ask for a deeper buffer for this one
     // stream, then put the setting back.
-    //   PIDROID_RX_SINK_MS=200   requested depth (40-1000); 0 = leave alone
-    int sinkMs = 200;
-    {
-        const QByteArray env = qgetenv("PIDROID_RX_SINK_MS");
-        bool ok = false;
-        const int v = env.toInt(&ok);
-        if (!env.isEmpty() && ok && (v == 0 || (v >= 40 && v <= 1000)))
-            sinkMs = v;
-    }
+    const int sinkMs = 200;
     const bool       hadEnv   = qEnvironmentVariableIsSet("PULSE_LATENCY_MSEC");
     const QByteArray savedEnv = qgetenv("PULSE_LATENCY_MSEC");
     if (sinkMs > 0)
         qputenv("PULSE_LATENCY_MSEC", QByteArray::number(sinkMs));
 
     outDev_ = nullptr;
-    if (jitterOn_) {
-        outDev_ = audioOutput_->start();          // push mode
-        if (!outDev_)
-            audioOutput_->start(pcmBuf_.get());   // fall back to pull mode
-    } else {
-        audioOutput_->start(pcmBuf_.get());
-    }
+    outDev_ = audioOutput_->start();              // push mode
+    if (!outDev_)
+        audioOutput_->start(pcmBuf_.get());       // fall back to pull mode
 
     if (sinkMs > 0) {
         if (hadEnv) qputenv("PULSE_LATENCY_MSEC", savedEnv);
@@ -773,6 +933,7 @@ void RxSession::feedTick()
                 if (m_modelFillMs >= chunkMs)   // output still has audio; wait
                     break;
                 toWrite = want;             // gap: keep the output running on silence
+                recNote("underrun");
                 if (m_statLive.load())
                     ++m_feedUnderruns;
                 ++m_feedRebuilds;

@@ -21,42 +21,16 @@ using namespace std::chrono_literals;
 
 static constexpr std::size_t PCM_SAMPLES = 160;
 
-// Encode response (PCM->AMBE) returns 6 AMBE bytes.
-// Confirmed from log: payload = [01 01 31 CD 4A C3 01 B6 E6]
+// Mode-specific numbers (init packets, decode request header, AMBE frame
+// sizes) live in a VocoderProfile (vocoder/VocoderProfile.h).
+//
+// Encode response (PCM->AMBE), YSF, confirmed from log:
+// payload = [01 01 31 CD 4A C3 01 B6 E6]
 //   payload[0] = 0x01  type = CHANNEL
 //   payload[1] = 0x01  field ID = CHAND
 //   payload[2] = 0x31  mode/opcode
-//   payload[3..8] = 6 AMBE bytes
-// EncodeVD2Vch expects 7 bytes — the 7th is zero-padded, which is correct
-// since bit 48 of the encoded frame is always 0 for this RATEP.
-static constexpr std::size_t ENCODE_AMBE_SIZE = 6;
-
-// Decode request sends 7 bytes to the chip (all 49 bits of the YSF DN
-// AMBE frame). DecodeVD2Vch extracts 49 bits into 7 bytes; all 7 are
-// passed to the chip for a complete decode.
-static constexpr std::size_t DECODE_AMBE_SIZE = 7;
-
-// ---------------------------------------------------------------------------
-// DVSI / DVStick30 raw config frames
-//   PKT_RESETSOFTCFG (0x33) — soft config reset
-//   PKT_GAIN                — 61 00 03 00 4B EF 1E
-//   PKT_RATEP               — YSF DN rate parameters
-// ---------------------------------------------------------------------------
-
-static const uint8_t AMBE3000_RESET[6] = {
-    0x61, 0x00, 0x02, 0x00, 0x33, 0x31
-};
-
-static const uint8_t AMBE3000_GAIN[7] = {
-    0x61, 0x00, 0x03, 0x00, 0x4B, 0xEF, 0x1E
-};
-
-static const uint8_t AMBE3000_RATEP_YSF[17] = {
-    0x61, 0x00, 0x0D, 0x00, 0x0A,
-    0x04, 0x31, 0x07, 0x54,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x70, 0x31
-};
+//   payload[3..]       AMBE bytes (profile.encodeChipBytes of them)
+// For YSF the frame is padded to 7 bytes: bit 48 is always 0 for this RATEP.
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -133,6 +107,13 @@ void AMBEEngine::drain()
 // open / close
 // ---------------------------------------------------------------------------
 
+void AMBEEngine::setProfile(const VocoderProfile& profile)
+{
+    std::lock_guard<std::mutex> lock(stateMutex_);
+    if (open_) return;
+    profile_ = &profile;
+}
+
 bool AMBEEngine::open()
 {
     std::lock_guard<std::mutex> lock(stateMutex_);
@@ -142,14 +123,14 @@ bool AMBEEngine::open()
 
     framer_.reset();
 
-    sendRaw(AMBE3000_RESET, sizeof(AMBE3000_RESET));
+    sendRaw(profile_->reset, profile_->resetLen);
     std::this_thread::sleep_for(std::chrono::milliseconds(150));
     drain();
 
-    sendRaw(AMBE3000_GAIN, sizeof(AMBE3000_GAIN));
+    sendRaw(profile_->gain, profile_->gainLen);
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
 
-    sendRaw(AMBE3000_RATEP_YSF, sizeof(AMBE3000_RATEP_YSF));
+    sendRaw(profile_->ratep, profile_->ratepLen);
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
     drain();
 
@@ -209,7 +190,7 @@ void AMBEEngine::flushStale()
 //   payload[0] = 0x01  type = CHANNEL
 //   payload[1] = 0x01  field ID = CHAND
 //   payload[2] = 0x31  mode/opcode
-//   payload[3..8] = 6 AMBE bytes  (ENCODE_AMBE_SIZE = 6)
+//   payload[3..]  = AMBE bytes  (profile encodeChipBytes; YSF = 6)
 //
 // outFrame is sized to 7 bytes by the caller (EncodeVD2Vch needs 7).
 // We copy 6 real bytes from payload[3..8]; the vector is zero-initialized
@@ -255,16 +236,16 @@ bool AMBEEngine::encode(const int16_t* pcm,
 
         AMBEFrame f;
         if (framer_.popFrame(f)) {
-            if (f.payload.size() >= 9 &&
+            if (f.payload.size() >= 3 + profile_->encodeChipBytes &&
                 f.payload[0] == 0x01 &&
                 f.payload[1] == 0x01)
             {
-                // Extract 6 AMBE bytes from payload[3..8].
-                // Pad to 7 bytes with a trailing 0x00 so EncodeVD2Vch
-                // receives a full 7-byte buffer (bit 48 = 0).
+                // Extract the AMBE bytes from payload[3..], then pad with
+                // zeros up to the frame size (YSF: 6 -> 7 bytes, so
+                // EncodeVD2Vch receives a full 7-byte buffer, bit 48 = 0).
                 outFrame.assign(f.payload.begin() + 3,
-                                f.payload.begin() + 3 + ENCODE_AMBE_SIZE);
-                outFrame.push_back(0x00);  // byte 6 = bit 48 = 0
+                                f.payload.begin() + 3 + profile_->encodeChipBytes);
+                outFrame.resize(profile_->encodeFrameBytes, 0x00);
                 return true;
             }
         }
@@ -275,24 +256,23 @@ bool AMBEEngine::encode(const int16_t* pcm,
 }
 
 // ---------------------------------------------------------------------------
-// decodeAsync — Phase 1: send 7-byte AMBE to DVStick, return immediately.
+// decodeAsync — Phase 1: send one AMBE frame to DVStick, return immediately.
 // ---------------------------------------------------------------------------
 bool AMBEEngine::decodeAsync(const uint8_t* ambe, std::size_t len)
 {
     if (!ambe || len == 0) return false;
     if (!open_ || !hw_ || !hw_->isOpen()) return false;
 
-    // 13-byte packet: 6 header + 7 AMBE bytes
-    uint8_t packet[13];
-    packet[0] = 0x61;
-    packet[1] = 0x00;
-    packet[2] = 0x09;
-    packet[3] = 0x01;
-    packet[4] = 0x01;
-    packet[5] = 0x31;
-    std::memcpy(packet + 6, ambe, std::min(len, DECODE_AMBE_SIZE));
+    // Request = profile header + AMBE bytes (YSF: 6 + 7 = 13 bytes).
+    const std::size_t hdr  = profile_->decodeHeaderLen;
+    const std::size_t amb  = profile_->decodeAmbeBytes;
+    uint8_t packet[32];
+    if (hdr + amb > sizeof(packet)) return false;
+    std::memcpy(packet, profile_->decodeHeader, hdr);
+    std::memcpy(packet + hdr, ambe, std::min(len, amb));
+    const std::size_t total = hdr + amb;
 
-    hw_->writeBytes(packet, sizeof(packet));
+    hw_->writeBytes(packet, total);
     return true;
 }
 

@@ -3,23 +3,31 @@
 <h1 id="before-you-start">Before you start</h1>
 <p>You need all of these:</p>
 <ul>
-<li>A Raspberry Pi (4, 400, 5 or 500) running Raspberry Pi OS with the desktop, or a PC running Ubuntu.</li>
+<li>A Raspberry Pi (4, 400, 5 or 500) running Raspberry Pi OS with the desktop, or a PC running Ubuntu or another Linux system with a desktop (see the Users Manual, Chapter 2).</li>
 <li>A <strong>DVStick30</strong> plugged into a USB port. PiDroid uses it to turn your voice into digital audio and back.</li>
 <li>A <strong>USB headset</strong> (or a USB sound card with a microphone).</li>
 <li>An internet connection, Wi-Fi or Ethernet.</li>
 <li>PiDroid installed. If it is not, follow the <strong>README.txt</strong> that came with it first.</li>
 <li>Your <strong>amateur radio licence</strong>. PiDroid sends your voice over the air network under your callsign.</li>
 </ul>
+<p>For <strong>DMR</strong> you also need:</p>
+<ul>
+<li>A <strong>DMR ID</strong> registered for your callsign at RadioID.net.</li>
+<li>A <strong>BrandMeister account</strong> and its <strong>hotspot security password</strong>.</li>
+</ul>
+<p>If you do not have these yet, section 2.1 of the Users Manual shows how to get them. Start a day or two ahead, because people check each step.</p>
+<p>For <strong>YSF</strong> you need nothing more.</p>
 <blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
 <p><strong>Please read.</strong> PiDroid is amateur radio software written by hams for hams. It is <strong>not</strong> a certified or warranted emergency communications system. Have another way to communicate, and check that it meets your agency’s requirements before you rely on it for served-agency work.</p>
 </td></tr></table></blockquote>
 <h1 id="step-1-start-pidroid">Step 1 — Start PiDroid</h1>
 <p>Open the menu and search for <strong>PiDroid</strong>. You can also type this in a terminal:</p>
-<pre><code>~/dev/pidroid/v1.0/run_pidroid.sh</code></pre>
+<pre><code>~/dev/pidroid/v2.0/run_pidroid.sh</code></pre>
 <p>If the installer told you to log out and back in, do that first.</p>
+<p>The first time PiDroid starts, the <strong>Settings</strong> window opens by itself. Nothing is filled in for you: PiDroid has no built-in callsign, reflector or password.</p>
 
-<img src="images/main_quickstart.png" width="528" alt="Figure 1. The PiDroid window when you first start it. The numbers are the steps below." />
-<p><i>Figure 1. The PiDroid window when you first start it. The numbers are the steps below.</i></p>
+<img src="images/main_quickstart.png" width="528" alt="Figure 1. The PiDroid window in YSF mode. The numbers are the steps below." />
+<p><i>Figure 1. The PiDroid window in YSF mode. The numbers are the steps below.</i></p>
 
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 <th bgcolor="#d9eef0"ead>
@@ -38,7 +46,7 @@
 <tr class="even">
 <td>2</td>
 <td><strong>Reflector</strong> box</td>
-<td>Step 3: choose where to link</td>
+<td>Step 3: choose where to link (YSF)</td>
 </tr>
 <tr class="odd">
 <td>3</td>
@@ -58,44 +66,67 @@
 </tbody>
 </table>
 <h1 id="step-2-enter-your-callsign">Step 2 — Enter your callsign</h1>
-<p>PiDroid has no built-in callsign. It will not link until you set yours.</p>
 <ol type="1">
-<li>Click <strong>Settings</strong> (1).</li>
-<li>On the <strong>General</strong> tab, type your callsign in the <strong>Callsign</strong> box.</li>
+<li>In <strong>Settings</strong>, on the <strong>General</strong> tab, type your callsign in the <strong>Callsign</strong> box.</li>
+<li>Next to <strong>Start in</strong>, choose the mode PiDroid opens in: <strong>YSF</strong>, <strong>DMR</strong>, or <strong>Ask me each time</strong>.</li>
 <li>Click <strong>OK</strong>.</li>
 </ol>
 
-<img src="images/set_general.png" width="306" alt="Figure 2. Settings, General tab. Type your callsign in box 1." />
-<p><i>Figure 2. Settings, General tab. Type your callsign in box 1.</i></p>
+<img src="images/set_general.png" width="306" alt="Figure 2. Settings, General tab. Type your callsign in box 2. Box 1 sets the mode PiDroid opens in." />
+<p><i>Figure 2. Settings, General tab. Type your callsign in box 2. Box 1 sets the mode PiDroid opens in.</i></p>
 
-<h1 id="step-3-choose-a-reflector">Step 3 — Choose a reflector</h1>
+<p>You can switch between YSF and DMR at any time with the <strong>YSF</strong> and <strong>DMR</strong> buttons at the bottom of the main window.</p>
+<h1 id="step-3-choose-where-to-link">Step 3 — Choose where to link</h1>
+<p>Pick your mode and follow the matching part.</p>
+<h2 id="ysf-choose-a-reflector">YSF: choose a reflector</h2>
 <p>A <em>reflector</em> is a server on the internet that passes voice between everyone linked to it.</p>
-<p>Click the <strong>Reflector</strong> box (2) and pick one. You can also click in the box and <strong>type part of a name</strong> to search the list. The first time, PiDroid downloads the list, which can take a few seconds.</p>
+<p>Click the <strong>Reflector</strong> box and pick one. You can also click in the box and <strong>type part of a name</strong> to search the list. The first time, PiDroid downloads the list, which can take a few seconds.</p>
 <p><strong>For your first test, choose the Parrot.</strong> Type <code>Parrot</code> and pick <strong>US-PA Parrot (22022)</strong>. The Parrot plays your voice back to you, so you can check everything without bothering anyone.</p>
+<h2 id="dmr-enter-your-details-then-choose-a-talkgroup">DMR: enter your details, then choose a talkgroup</h2>
+<ol type="1">
+<li>Click <strong>Settings</strong>, then the <strong>DMR</strong> tab.</li>
+<li>Enter your <strong>DMR ID</strong>.</li>
+<li>Enter your <strong>BrandMeister hotspot security password</strong>. PiDroid keeps it in its settings file as plain text, so keep your computer’s account private. Clear the box to remove it.</li>
+<li>Check the <strong>Master Host</strong>. The one shown, 3102, is <strong>only an example</strong>: choose the BrandMeister master for your region.</li>
+<li>Click <strong>OK</strong>, then click the <strong>DMR</strong> button at the bottom of the main window.</li>
+</ol>
+<p>In the <strong>TG</strong> box, pick a talkgroup, or <strong>type its number or part of its name</strong> and press Enter.</p>
+<p><strong>For your first test, use the Parrot.</strong> Pick <strong>9990 Parrot (private call)</strong>. The Parrot plays your voice back to you.</p>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p><strong>Talkgroup 0</strong> means “no talkgroup”: you only hear the static talkgroups set on your BrandMeister account, and PTT is refused until you pick a real talkgroup.</p>
+</td></tr></table></blockquote>
 <h1 id="step-4-link">Step 4 — Link</h1>
-<p>Click <strong>Link</strong> (3). The top status light changes to <strong>Connecting…</strong> and then to green <strong>Connected</strong>. The bottom light should read <strong>DVStick30 ready</strong>.</p>
+<p>Click <strong>Link</strong>. The top status light changes to <strong>Connecting…</strong> and then to green <strong>Connected</strong>. The bottom light should read <strong>DVStick30 ready</strong>.</p>
+<p>In DMR mode, Link logs in to the BrandMeister master, and <strong>Unlink</strong> logs out.</p>
 
-<img src="images/main_linked.png" width="528" alt="Figure 3. Linked. 1: both lights are green. 2: Link is greyed out and Unlink is ready. 3: your own transmission appears in Last Heard in red. 4: RX and TX status." />
-<p><i>Figure 3. Linked. 1: both lights are green. 2: Link is greyed out and Unlink is ready. 3: your own transmission appears in Last Heard in red. 4: RX and TX status.</i></p>
+<img src="images/main_linked.png" width="528" alt="Figure 3. Linked. 1: both lights are green. 2: Link is greyed out and Unlink is ready. 3: your own transmission appears in Last Heard in red, and stations you hear in green. 4: TX and RX status." />
+<p><i>Figure 3. Linked. 1: both lights are green. 2: Link is greyed out and Unlink is ready. 3: your own transmission appears in Last Heard in red, and stations you hear in green. 4: TX and RX status.</i></p>
 
 <h1 id="step-5-test-with-the-parrot">Step 5 — Test with the Parrot</h1>
 <ol type="1">
 <li>Keep your headset volume low to start.</li>
-<li><strong>Press and hold</strong> the <strong>PTT</strong> button (4), or <strong>hold the space bar</strong>.</li>
+<li><strong>Press and hold</strong> the <strong>PTT</strong> button, or <strong>hold the space bar</strong>.</li>
 <li>Wait for the short <strong>beep</strong>, then speak for a few seconds: <em>“This is K5GDE testing.”</em></li>
-<li><strong>Release.</strong> A moment later the Parrot plays your voice back. That is the <strong>Parrot replay</strong>.</li>
+<li><strong>Release.</strong> A moment later the Parrot plays your voice back.</li>
 </ol>
 <p>If you hear yourself, PiDroid is working in both directions. The dial shows your voice level while you talk: normal speech should reach the middle to upper part of the dial and should not stay in the red.</p>
 <h1 id="step-6-go-on-the-air">Step 6 — Go on the air</h1>
 <ol type="1">
 <li>Click <strong>Unlink</strong>.</li>
-<li>Choose a real reflector. <strong>US-XLX979</strong> is the default.</li>
+<li>Choose a real reflector (YSF) or talkgroup (DMR).</li>
 <li>Click <strong>Link</strong>.</li>
 <li><strong>Listen first.</strong> Stations that are heard appear in the <strong>Last Heard</strong> list on the right.</li>
 <li>When the channel is quiet, hold <strong>PTT</strong> (or the space bar), wait for the beep, and say your callsign.</li>
 </ol>
-<p>PiDroid has no transmit time limit, so release PTT when you finish.</p>
-<h1 id="step-7-finish">Step 7 — Finish</h1>
+<p>In DMR mode, PiDroid will not let you key up while another station is talking: it shows <em>The channel is busy</em>. A DMR transmission also stops by itself after <strong>120 seconds</strong>. Release PTT and key again to carry on.</p>
+<h1 id="step-7-log-a-contact">Step 7 — Log a contact</h1>
+<p>PiDroid never logs a contact by itself. After you have talked with a station, a bar appears under the window:</p>
+<blockquote><table width="100%" bgcolor="#fff4d6" cellpadding="6"><tr><td>
+<p><strong>Log QSO with W5ABC (John)?</strong> <strong>[Yes, log it]</strong> <strong>[No]</strong></p>
+</td></tr></table></blockquote>
+<p>The bar glows amber and pulses for a few seconds, then stays until you answer. <strong>Yes</strong> writes the contact to your QSO log. <strong>No</strong> does not, and PiDroid will not ask about that station again today.</p>
+<p>You can also click any callsign in <strong>Last Heard</strong> and choose <strong>Log QSO with this station</strong>. See the QSO Log with the <strong>QSO Log</strong> button.</p>
+<h1 id="step-8-finish">Step 8 — Finish</h1>
 <p>Click <strong>Unlink</strong>, then close the window.</p>
 <h1 id="handy-things-to-know">Handy things to know</h1>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
@@ -116,23 +147,28 @@
 <td>Tick <strong>Mute speaker</strong> (talking still works)</td>
 </tr>
 <tr class="odd">
-<td>Look up a station</td>
-<td>Click its <strong>callsign</strong> in Last Heard: its QRZ.com page opens</td>
+<td>Switch between YSF and DMR</td>
+<td>Click <strong>YSF</strong> or <strong>DMR</strong> at the bottom (PiDroid asks before it unlinks)</td>
 </tr>
 <tr class="even">
-<td>See who you heard</td>
-<td>Click <strong>QSO Log</strong></td>
+<td>Look up a station, log it, or see past contacts</td>
+<td>Click its <strong>callsign</strong> in Last Heard and choose from the menu</td>
 </tr>
 <tr class="odd">
+<td>See your contacts</td>
+<td>Click <strong>QSO Log</strong></td>
+</tr>
+<tr class="even">
 <td>See program messages</td>
 <td>Click <strong>Show log</strong></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Change the headset or microphone</td>
 <td><strong>Settings</strong>, then the <strong>Audio</strong> tab</td>
 </tr>
 </tbody>
 </table>
+<p>A small green check mark beside a callsign in Last Heard means you have worked that station before.</p>
 <h1 id="if-something-does-not-work">If something does not work</h1>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
@@ -148,24 +184,36 @@
 <td>Enter your callsign in Settings (Step 2).</td>
 </tr>
 <tr class="even">
-<td>Link stays on “Connecting…” then says “No reply from reflector”</td>
-<td>Check your internet. Try another reflector.</td>
+<td>“DMR ID needed” or “DMR password needed”</td>
+<td>Fill in the <strong>DMR</strong> tab in Settings (Step 3).</td>
 </tr>
 <tr class="odd">
+<td>Link stays on “Connecting…” then says “No reply from reflector” (YSF) or “No reply from master” (DMR)</td>
+<td>Check your internet. Try another reflector, or check the master host on the DMR tab.</td>
+</tr>
+<tr class="even">
 <td>Bottom light says “Vocoder not found”</td>
 <td>Plug in the DVStick30 and click Unlink, then Link. If it still fails, see the Users Manual, Troubleshooting.</td>
 </tr>
+<tr class="odd">
+<td>“The channel is busy”</td>
+<td>Another station is talking. Wait for them to finish.</td>
+</tr>
 <tr class="even">
+<td>“Pick a talkgroup (not 0)”</td>
+<td>Choose a talkgroup in the TG box before you transmit.</td>
+</tr>
+<tr class="odd">
 <td>No sound</td>
 <td>Check the Audio tab, and that <strong>Mute speaker</strong> is off.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>PTT does nothing</td>
 <td>You must be linked (the top light green).</td>
 </tr>
 </tbody>
 </table>
-<p>PiDroid keeps a log at <code>~/.local/share/pidroid/pidroid.log</code>. If you need help, open an issue at github.com/johnwileyf1/PiDroid/issues, or send that file to john.wileyf1@gmail.com (K5GDE), and say what you were doing.</p>
+<p>PiDroid keeps a log at <code>~/.local/share/pidroid/pidroid.log</code>. It is in a hidden folder: in the file manager open your home folder and press Ctrl+H, or in a terminal type <code>ls ~/.local/share/pidroid/</code>. If you need help, open an issue at github.com/johnwileyf1/PiDroid/issues, or send that file to john.wileyf1@gmail.com (K5GDE), and say what you were doing. The log never contains your password.</p>
 <p>73 de K5GDE and N5RWK</p>
 
 </body></html>

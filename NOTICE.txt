@@ -1,8 +1,8 @@
 PiDroid - Notices and Attribution
 =================================
 
-PiDroid is a YSF digital voice client for the Raspberry Pi, written by K5GDE
-and N5RWK.
+PiDroid is a YSF and DMR digital voice client for the Raspberry Pi, written
+by K5GDE and N5RWK.
 
 Third-party code
 ----------------
@@ -44,11 +44,27 @@ served-agency work is responsible for checking that it meets the
 requirements of their own agency and for keeping another means of
 communication available.
 
+DMR protocol and data sources
+-----------------------------
+The DMR part of PiDroid speaks BrandMeister's Open DMR Terminal protocol
+(built on the Rewind protocol), as described on the BrandMeister wiki and
+shown by BrandMeister's example client (DigestPlay, licensed under the GNU
+GPL version 3). Only protocol facts (packet layout and login steps) were
+taken from them. No source code from that example was copied into PiDroid.
+PiDroid does not use the Homebrew/MMDVM hotspot protocol.
+
+Callsign and name lookups for DMR IDs use the public RadioID.net database.
+The list of talkgroup names comes from the BrandMeister public API. PiDroid
+is not affiliated with or endorsed by BrandMeister or RadioID.net, and your
+use of their services is subject to their own terms.
+
 Acknowledgements
 ----------------
 DVSI AMBE-3000 / DVStick30 protocol behaviour was verified against DVSI
 documentation. YSF protocol behaviour was verified against the G4KLX
-YSFClients reference code and live traffic.
+YSFClients reference code and live traffic. DMR protocol behaviour was
+verified against BrandMeister's published terminal protocol and live
+traffic.
 
 Copyright
 ---------
@@ -56,6 +72,7 @@ PiDroid's own source files are Copyright (C) 2026 John Wiley (K5GDE), and are re
 GNU General Public License, version 2 or (at your option) any later version.
 
 Trademarks: Raspberry Pi is a trademark of Raspberry Pi Ltd. Yaesu and System Fusion
-are trademarks of Yaesu Musen Co., Ltd. AMBE and DVStick are trademarks of their
-respective owners. All other names are the property of their owners. PiDroid is not
+are trademarks of Yaesu Musen Co., Ltd. DMR is a trademark of ETSI. AMBE and DVStick are
+trademarks of their respective owners. BrandMeister and RadioID.net are networks and
+services run by others. All other names are the property of their owners. PiDroid is not
 affiliated with or endorsed by any of them.

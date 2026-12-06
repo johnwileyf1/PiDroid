@@ -1,97 +1,180 @@
 #!/usr/bin/env python3
-"""Add numbered callout badges to PiDroid screenshots (leaves originals untouched)."""
+"""Add numbered callout badges to PiDroid screenshots (leaves originals untouched).
+
+Usage:  annotate.py <raw-folder> <output-folder>
+  <raw-folder>     holds the raw screenshots named in RAW below
+  <output-folder>  receives the figures (normally ../images)
+
+Mark coordinates are in pixels of the RAW screenshot. Each screenshot is
+cropped to the program window's own contents first (the title bar and frame
+are removed, so the figures do not show a version string).
+"""
 from PIL import Image, ImageDraw, ImageFont
-import sys
-UP = "/mnt/user-data/uploads/"
-OUT = "/home/claude/docs/images/"
+import os, sys
+
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 AMBER = (255, 176, 32, 255); DARK = (20, 20, 20, 255); WHITE = (255, 255, 255, 255)
 S = 4  # supersample
 
-def crop_window(im):
-    """Crop to the PiDroid window outline so nothing behind it shows."""
+APP_BG = (11, 26, 31)   # the program's dark background
+
+
+def crop_app(im):
+    """Crop to the dark program area (no title bar, no window frame).
+    Returns (cropped image with a white margin, dx, dy) where a point (x, y)
+    in the raw image is at (x + dx, y + dy) in the result."""
     w, h = im.size
-    edge = (122, 122, 121); top_edge = (107, 106, 104)
-    near = lambda a, b: all(abs(x - y) <= 2 for x, y in zip(a, b))
+    near = lambda a, b: all(abs(x - y) <= 3 for x, y in zip(a, b))
     my, mx = h // 2, w // 2
-    l = next(x for x in range(w) if near(im.getpixel((x, my)), edge))
-    r = next(x for x in range(w - 1, -1, -1) if near(im.getpixel((x, my)), edge))
-    t = next(y for y in range(h) if near(im.getpixel((mx, y)), top_edge))
-    b = next(y for y in range(h - 1, -1, -1) if near(im.getpixel((mx, y)), edge))
+    l = next(x for x in range(w) if near(im.getpixel((x, my)), APP_BG))
+    r = next(x for x in range(w - 1, -1, -1) if near(im.getpixel((x, my)), APP_BG))
+    t = next(y for y in range(h) if near(im.getpixel((mx, y)), APP_BG))
+    b = next(y for y in range(h - 1, -1, -1) if near(im.getpixel((mx, y)), APP_BG))
     c = im.crop((l, t, r + 1, b + 1))
     pad = 16
-    out = Image.new("RGB", (c.width + 2*pad, c.height + 2*pad), "white")
+    out = Image.new("RGB", (c.width + 2 * pad, c.height + 2 * pad), "white")
     out.paste(c, (pad, pad))
     return out, pad - l, pad - t
 
-def annotate(src, dst, marks, r=12):
-    base, ox, oy = crop_window(Image.open(UP + src + "-image.png").convert("RGB"))
+
+def annotate(rawdir, outdir, src, dst, marks, r=12):
+    base, ox, oy = crop_app(Image.open(os.path.join(rawdir, src)).convert("RGB"))
     base = base.convert("RGBA")
-    marks = [(n, (bx + ox, by + oy), tg) for n, (bx, by), tg in marks]
     layer = Image.new("RGBA", (base.width * S, base.height * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    font = ImageFont.truetype(FONT, int(r * 1.35 * S))
-    for n, (bx, by), tgt in marks:
-        cx, cy, R = bx * S, by * S, r * S
-        if tgt:
-            tx, ty = tgt[0] * S, tgt[1] * S
-            d.line([(cx, cy), (tx, ty)], fill=AMBER, width=3 * S)
-            d.ellipse([tx - 4 * S, ty - 4 * S, tx + 4 * S, ty + 4 * S], fill=AMBER)
+    for mk in marks:
+        n, (bx, by) = mk[0], mk[1]
+        rr = mk[2] if len(mk) > 2 else r
+        cx, cy, R = (bx + ox) * S, (by + oy) * S, rr * S
         d.ellipse([cx - R - 2 * S, cy - R - 2 * S, cx + R + 2 * S, cy + R + 2 * S], fill=WHITE)
         d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=AMBER)
+        font = ImageFont.truetype(FONT, int(rr * 1.35 * S))
         t = str(n)
         w = d.textlength(t, font=font)
         asc, desc = font.getmetrics()
         d.text((cx - w / 2, cy - (asc + desc) / 2 + S), t, font=font, fill=DARK)
     layer = layer.resize(base.size, Image.LANCZOS)
     img = Image.alpha_composite(base, layer).convert("RGB")
-    img.save(OUT + dst)
+    img.save(os.path.join(outdir, dst))
     print("wrote", dst, img.size)
 
-# ---- main window, not linked (1001x827) ----
-MAIN = "28e9349f"
-annotate(MAIN, "main_quickstart.png", [
-    (1, (170, 812), None),   # Settings
-    (2, (560, 165), None),   # reflector box
-    (3, (855, 205), None),   # Link
-    (4, (80, 718), None),    # PTT
-    (5, (955, 88), None),    # status lights
-])
-annotate(MAIN, "main_tour.png", [
-    (1, (668, 88), None),    # connection info
-    (2, (955, 88), None),    # status lights
-    (3, (560, 165), None),   # reflector box
-    (4, (855, 205), None),   # Link
-    (5, (933, 205), None),   # Unlink
-    (6, (70, 262), None),    # dial
-    (7, (268, 489), None),   # TX/RX/ALC
-    (8, (410, 489), None),   # Mute
-    (9, (300, 600), None),   # current call
-    (10, (80, 718), None),   # PTT
-    (11, (700, 300), None),  # last heard
-    (12, (71, 812), None),   # Show log
-    (13, (170, 812), None),  # Settings
-    (14, (253, 812), None),  # Help
-    (15, (339, 812), None),  # QSO Log
-])
-# ---- main window, linked (992x817) ----
-annotate("27fec74c", "main_linked.png", [
-    (1, (955, 85), None),    # lights
-    (2, (884, 192), None),   # Link greyed / Unlink active
-    (3, (700, 300), None),   # last heard row
-    (4, (120, 486), None),   # TX/RX
-])
-# ---- settings ----
-annotate("69f3582f", "set_general.png", [
-    (1, (455, 99), None), (2, (445, 133), None), (3, (455, 170), None), (4, (440, 205), None)])
-annotate("1665f620", "set_audio.png", [
-    (1, (335, 135), None), (2, (335, 174), None), (3, (503, 155), None),
-    (4, (395, 209), None), (5, (503, 236), None), (6, (503, 262), None)])
-annotate("e81bbd0c", "set_ysf.png", [
-    (1, (440, 99), None), (2, (440, 133), None), (3, (190, 166), None)])
-# ---- QSO log ----
-annotate("b2e6f91a", "qso_log.png", [
-    (1, (840, 68), None), (2, (700, 150), None), (3, (700, 96), None),
-    (4, (400, 436), None), (5, (26, 452), None), (6, (176, 452), None), (7, (798, 452), None)])
-# ---- About box: plain copy ----
-_a = crop_window(Image.open(UP + "2172e0cd-image.png").convert("RGB"))[0]; _a.save(OUT + "about.png"); print("wrote about.png", _a.size)
+
+def plain(rawdir, outdir, src, dst):
+    """Crop only, no badges."""
+    base, _, _ = crop_app(Image.open(os.path.join(rawdir, src)).convert("RGB"))
+    base.save(os.path.join(outdir, dst))
+    print("wrote", dst, base.size)
+
+
+def region(rawdir, outdir, src, dst, box):
+    """Crop only: box = (x0, y0, x1, y1) in raw pixels, clipped to the program window."""
+    base, ox, oy = crop_app(Image.open(os.path.join(rawdir, src)).convert("RGB"))
+    x0, y0, x1, y1 = box
+    c = base.crop((max(x0 + ox, 16), max(y0 + oy, 16), min(x1 + ox, base.width - 16), min(y1 + oy, base.height - 16)))
+    pad = 16
+    out = Image.new("RGB", (c.width + 2 * pad, c.height + 2 * pad), "white")
+    out.paste(c, (pad, pad))
+    out.save(os.path.join(outdir, dst))
+    print("wrote", dst, out.size)
+
+
+def qso_log_figure(rawdir, outdir, src, dst):
+    """QSO Log window. The status line shows the log's file path, which in a
+    development tree is a personal path; replace it with the installed location."""
+    im = Image.open(os.path.join(rawdir, src)).convert("RGB")
+    d = ImageDraw.Draw(im)
+    d.rectangle([106, 446, 400, 466], fill=APP_BG)
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 13)
+    d.text((108, 461), "~/.local/share/pidroid/qso.adi", font=f, fill=(230, 244, 241), anchor="ls")
+    base, _, _ = crop_app(im)
+    base.save(os.path.join(outdir, dst))
+    print("wrote", dst, base.size)
+
+
+def tab_figure(rawdir, outdir, src, dst, marks, plain_fig=False):
+    """A Settings tab. Badges sit in a white strip to the right of the dialog
+    (marks: (n, y) in dialog pixels) or on the dialog itself (n, (x, y))."""
+    im = Image.open(os.path.join(rawdir, src)).convert("RGB")
+    pad, strip = 16, 34
+    base = Image.new("RGBA", (im.width + 2 * pad + strip, im.height + 2 * pad), "white")
+    base.paste(im, (pad, pad))
+    layer = Image.new("RGBA", (base.width * S, base.height * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    r = 12
+    font = ImageFont.truetype(FONT, int(r * 1.35 * S))
+    for n, pos in marks:
+        x, y = pos if isinstance(pos, tuple) else (im.width + strip // 2 + 4, pos)
+        cx, cy, R = (x + pad) * S, (y + pad) * S, r * S
+        d.ellipse([cx - R - 2 * S, cy - R - 2 * S, cx + R + 2 * S, cy + R + 2 * S], fill=WHITE)
+        d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=AMBER)
+        t = str(n); w = d.textlength(t, font=font); asc, desc = font.getmetrics()
+        d.text((cx - w / 2, cy - (asc + desc) / 2 + S), t, font=font, fill=DARK)
+    layer = layer.resize(base.size, Image.LANCZOS)
+    Image.alpha_composite(base, layer).convert("RGB").save(os.path.join(outdir, dst))
+    print("wrote", dst)
+
+
+# Rows of each Settings tab (y in dialog pixels), numbered as in the Manual tables.
+TABS = {
+    "tab_general.png": ("set_general.png", [(1, 69), (2, 160), (3, 197), (4, 233), (5, 270)]),
+    "tab_audio.png":   ("set_audio.png",   [(1, 108), (2, 147), (3, (392, 98)), (4, 182), (5, 209), (6, 233)]),
+    "tab_ysf.png":     ("set_ysf.png",     [(1, 69), (2, 104), (3, 139)]),
+    "tab_dmr.png":     ("set_dmr.png",     [(1, 69), (2, 105), (3, 141), (4, 178), (5, 214), (6, 250), (7, 284), (8, 314)]),
+}
+
+
+# ---- raw screenshot names (coordinates below are in raw pixels) -------------
+SHOT1 = "shot1_ysf_idle.png"      # YSF mode, not linked
+SHOT2 = "shot2_ysf_linked.png"    # YSF linked, own TX (red) and a reply (green) in Last Heard
+
+# Quick Start Figure 1 and Manual Figure 5.1 both come from shot 1.
+MAIN_QS = [
+    (1, (205, 768), 10),    # Settings
+    (2, (560, 160)),    # Reflector box
+    (3, (886, 146)),    # Link
+    (4, (60, 714)),     # PTT
+    (5, (945, 84)),     # status lights
+]
+SHOT4 = "shot4_qso_log.png"       # QSO Log window with records
+SHOT3 = "shot3_dmr_linked.png"    # DMR linked, Last Heard filled, QSO question bar showing
+
+MAIN_LINKED = [
+    (1, (946, 84)),     # both lights green
+    (2, (964, 147)),    # Link greyed, Unlink ready
+    (3, (800, 301)),    # own transmission in red
+    (4, (130, 487)),    # TX / RX status
+]
+MAIN_TOUR = [
+    (1, (668, 84)),     # connection line
+    (2, (945, 84)),     # status lights
+    (3, (560, 160)),    # reflector box
+    (4, (886, 146)),    # Link
+    (5, (968, 146)),    # Unlink
+    (6, (80, 300)),     # dial
+    (7, (262, 486)),    # TX / RX / ALC line
+    (8, (426, 486)),    # Mute speaker
+    (9, (300, 590)),    # current call
+    (10, (60, 714)),    # PTT
+    (11, (780, 400)),   # last heard
+    (12, (109, 768), 10),   # Show log
+    (13, (205, 768), 10),   # Settings
+    (14, (276, 768), 10),   # Help
+    (15, (377, 768), 10),   # QSO Log
+    (16, (500, 765), 9),   # mode buttons
+]
+
+if __name__ == "__main__":
+    rawdir, outdir = sys.argv[1], sys.argv[2]
+    if os.path.exists(os.path.join(rawdir, SHOT1)):
+        annotate(rawdir, outdir, SHOT1, "main_quickstart.png", MAIN_QS)
+        annotate(rawdir, outdir, SHOT1, "main_tour.png", MAIN_TOUR)
+    if os.path.exists(os.path.join(rawdir, SHOT2)):
+        annotate(rawdir, outdir, SHOT2, "main_linked.png", MAIN_LINKED)
+    if os.path.exists(os.path.join(rawdir, SHOT3)):
+        plain(rawdir, outdir, SHOT3, "main_dmr.png")
+        region(rawdir, outdir, SHOT3, "qso_strip.png", (0, 700, 1000, 830))
+    if os.path.exists(os.path.join(rawdir, SHOT4)):
+        qso_log_figure(rawdir, outdir, SHOT4, "qso_log.png")
+    for src, (dst, marks) in TABS.items():
+        if os.path.exists(os.path.join(rawdir, src)):
+            tab_figure(rawdir, outdir, src, dst, marks)

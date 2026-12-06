@@ -7,13 +7,20 @@
     <x>0</x>
     <y>0</y>
     <width>500</width>
-    <height>400</height>
+    <height>520</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>PiDroid Settings</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QLabel" name="lblWelcome">
+     <property name="visible"><bool>false</bool></property>
+     <property name="wordWrap"><bool>true</bool></property>
+     <property name="text"><string>Welcome to PiDroid. Enter your callsign on the General tab. For YSF, choose your reflector there. For DMR, fill in the DMR tab. You can change all of this later.</string></property>
+    </widget>
+   </item>
    <item>
     <widget class="QTabWidget" name="tabWidget">
      <property name="currentIndex">
@@ -25,40 +32,58 @@
       </attribute>
       <layout class="QFormLayout" name="formLayoutGeneral">
        <item row="0" column="0">
+        <widget class="QLabel" name="lblMode">
+         <property name="text"><string>Start in:</string></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="cmbMode">
+         <item><property name="text"><string>Ask me each time</string></property></item>
+         <item><property name="text"><string>YSF (System Fusion reflectors)</string></property></item>
+         <item><property name="text"><string>DMR (BrandMeister)</string></property></item>
+        </widget>
+       </item>
+       <item row="1" column="0" colspan="2">
+        <widget class="QLabel" name="lblModeNote">
+         <property name="text"><string>Which mode PiDroid opens in. You can switch modes at any time with the mode buttons at the bottom of the main window. The reflector settings below are for YSF; DMR has its own tab.</string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item row="2" column="0">
         <widget class="QLabel" name="lblCallsign">
          <property name="text"><string>Callsign:</string></property>
         </widget>
        </item>
-       <item row="0" column="1">
+       <item row="2" column="1">
         <widget class="QLineEdit" name="txtCallsign"/>
        </item>
-       <item row="1" column="0">
+       <item row="3" column="0">
         <widget class="QLabel" name="lblReflector">
          <property name="text"><string>Reflector List:</string></property>
         </widget>
        </item>
-       <item row="1" column="1">
+       <item row="3" column="1">
         <widget class="QComboBox" name="cmbReflector">
          <property name="editable"><bool>true</bool></property>
          <property name="insertPolicy"><enum>QComboBox::NoInsert</enum></property>
         </widget>
        </item>
-       <item row="2" column="0">
+       <item row="4" column="0">
         <widget class="QLabel" name="lblHost">
          <property name="text"><string>Reflector Host:</string></property>
         </widget>
        </item>
-       <item row="2" column="1">
+       <item row="4" column="1">
         <widget class="QLineEdit" name="txtHost">
          <property name="placeholderText"><string>IP address or DNS hostname</string></property>
         </widget>
        </item>
-       <item row="3" column="0">
+       <item row="5" column="0">
         <widget class="QLabel" name="lblPort">
          <property name="text"><string>Port:</string></property>
         </widget>
        </item>
-       <item row="3" column="1">
+       <item row="5" column="1">
         <widget class="QSpinBox" name="spinPort">
          <property name="minimum"><number>1</number></property>
          <property name="maximum"><number>65535</number></property>
@@ -203,6 +228,106 @@
        </item>
        <item row="3" column="0" colspan="2">
         <spacer name="verticalSpacerYSF">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabDMR">
+      <attribute name="title">
+       <string>DMR</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayoutDMR">
+       <item row="0" column="0">
+        <widget class="QLabel" name="lblDmrId">
+         <property name="text"><string>DMR ID:</string></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QSpinBox" name="spinDmrId">
+         <property name="specialValueText"><string>(not set)</string></property>
+         <property name="minimum"><number>0</number></property>
+         <property name="maximum"><number>16777215</number></property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblDmrPassword">
+         <property name="text"><string>Password:</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="txtDmrPassword">
+         <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblDmrTalkgroup">
+         <property name="text"><string>Talkgroup:</string></property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QSpinBox" name="spinDmrTalkgroup">
+         <property name="specialValueText"><string>(none)</string></property>
+         <property name="minimum"><number>0</number></property>
+         <property name="maximum"><number>16777215</number></property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="lblDmrHost">
+         <property name="text"><string>Master Host:</string></property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QLineEdit" name="txtDmrHost">
+         <property name="placeholderText"><string>3102.master.brandmeister.network</string></property>
+        </widget>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="lblDmrPort">
+         <property name="text"><string>Port:</string></property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QSpinBox" name="spinDmrPort">
+         <property name="minimum"><number>1</number></property>
+         <property name="maximum"><number>65535</number></property>
+         <property name="value"><number>54006</number></property>
+        </widget>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="lblDmrBuffer">
+         <property name="text"><string>Playback Buffer:</string></property>
+        </widget>
+       </item>
+       <item row="5" column="1">
+        <widget class="QSpinBox" name="spinDmrBuffer">
+         <property name="suffix"><string> ms</string></property>
+         <property name="minimum"><number>150</number></property>
+         <property name="maximum"><number>600</number></property>
+         <property name="singleStep"><number>50</number></property>
+         <property name="value"><number>350</number></property>
+        </widget>
+       </item>
+       <item row="6" column="0" colspan="2">
+        <widget class="QCheckBox" name="chkDmrConnectAtStart">
+         <property name="text"><string>Connect at start</string></property>
+        </widget>
+       </item>
+       <item row="7" column="0" colspan="2">
+        <widget class="QCheckBox" name="chkDmrLookup">
+         <property name="text"><string>Look up callsigns online (RadioID.net)</string></property>
+         <property name="checked"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item row="8" column="0" colspan="2">
+        <widget class="QLabel" name="lblDmrNote">
+         <property name="text"><string></string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item row="9" column="0" colspan="2">
+        <spacer name="verticalSpacerDMR">
          <property name="orientation"><enum>Qt::Vertical</enum></property>
          <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
         </spacer>
