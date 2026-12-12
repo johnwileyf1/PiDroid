@@ -4,4 +4,4 @@
 
 #pragma once
 // Single source of truth for the release string. Bump here only.
-#define PIDROID_VERSION "2.0"
+#define PIDROID_VERSION "3.0"

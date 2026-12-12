@@ -18,7 +18,7 @@ QWidget { color:#E6F4F1; font-size:13px; }
 QLabel { background:transparent; }
 QFrame[panel="true"] { background:#112A31; border:1px solid #1E4A52; border-radius:12px; }
 QLabel[role="title"] { color:#7FA3A8; font-size:11px; letter-spacing:1px; }
-QLabel[role="big"] { font-size:26px; font-weight:bold; color:#E6F4F1; }
+QLabel[role="big"] { font-size:20px; font-weight:bold; color:#E6F4F1; }
 QPushButton { background:#163640; border:1px solid #1E4A52; border-radius:8px; padding:6px 14px; }
 QPushButton:hover { border-color:#2DD4BF; }
 QPushButton:pressed { background:#1B4651; }

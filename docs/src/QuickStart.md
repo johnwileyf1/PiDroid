@@ -1,6 +1,6 @@
 ---
 title: "PiDroid Quick Start Guide"
-subtitle: "Version 2.0 — YSF and DMR digital voice for the Raspberry Pi and Linux"
+subtitle: "Version 3.0 — YSF and DMR digital voice for the Raspberry Pi and Linux"
 author: "K5GDE and N5RWK"
 ---
 
@@ -31,7 +31,7 @@ For **YSF** you need nothing more.
 Open the menu and search for **PiDroid**. You can also type this in a terminal:
 
 ```
-~/dev/pidroid/v2.0/run_pidroid.sh
+~/dev/pidroid/v3.0/run_pidroid.sh
 ```
 
 If the installer told you to log out and back in, do that first.
@@ -86,7 +86,7 @@ In the **TG** box, pick a talkgroup, or **type its number or part of its name** 
 
 # Step 4 — Link
 
-Click **Link**. The top status light changes to **Connecting...** and then to green **Connected**. The bottom light should read **DVStick30 ready**.
+Click **Link**. The left status light changes to **Connecting...** and then to green **Connected**. The right light should read **DVStick30 ready**.
 
 In DMR mode, Link logs in to the BrandMeister master, and **Unlink** logs out.
 
@@ -150,7 +150,7 @@ A small green check mark beside a callsign in Last Heard means you have worked t
 | "The channel is busy" | Another station is talking. Wait for them to finish. |
 | "Pick a talkgroup (not 0)" | Choose a talkgroup in the TG box before you transmit. |
 | No sound | Check the Audio tab, and that **Mute speaker** is off. |
-| PTT does nothing | You must be linked (the top light green). |
+| PTT does nothing | You must be linked (the left light green). |
 
 PiDroid keeps a log at `~/.local/share/pidroid/pidroid.log`. It is in a hidden folder: in the file manager open your home folder and press Ctrl+H, or in a terminal type `ls ~/.local/share/pidroid/`. If you need help, open an issue at github.com/johnwileyf1/PiDroid/issues, or send that file to john.wileyf1@gmail.com (K5GDE), and say what you were doing. The log never contains your password.
 

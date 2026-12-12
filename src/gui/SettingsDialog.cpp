@@ -3,6 +3,7 @@
 // Part of PiDroid: https://github.com/johnwileyf1/PiDroid. See COPYING; NO WARRANTY.
 
 #include "gui/SettingsDialog.h"
+#include "gui/ScreenFit.h"
 #include "ui_SettingsDialog.h"
 #include "app/AppConfig.h"
 #include "ysf/YsfReflectorList.h"
@@ -129,6 +130,7 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     , ui(new Ui::SettingsDialog)
 {
     ui->setupUi(this);
+    resize(fittedSize(this, size()));
 
     // Device lists are enumerated on a worker thread (startDeviceEnumeration)
     // so the dialog opens at once. Until they arrive each combo holds only its

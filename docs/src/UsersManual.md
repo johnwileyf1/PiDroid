@@ -1,6 +1,6 @@
 ---
 title: "PiDroid Users Manual"
-subtitle: "Version 2.0 — YSF and DMR digital voice for the Raspberry Pi and Linux"
+subtitle: "Version 3.0 — YSF and DMR digital voice for the Raspberry Pi and Linux"
 author: "K5GDE and N5RWK"
 ---
 
@@ -43,7 +43,7 @@ PiDroid uses a **DVStick30** (a small USB device) to convert your voice to the d
 ## 1.2 What PiDroid is not
 
 - It is **not a radio.** It does not transmit on the air by itself. It puts your voice on the internet.
-- It supports **YSF and DMR (BrandMeister)**. **D-STAR** and **FCS rooms** are **not yet available in PiDroid v2.0**. The D-STAR button is greyed out.
+- It supports **YSF and DMR (BrandMeister)**. **D-STAR** and **FCS rooms** are **not yet available in PiDroid v3.0**. The D-STAR button is greyed out.
 - It is **not a hotspot.** PiDroid uses BrandMeister's terminal protocol, which is meant for software with no radio of its own. BrandMeister's own rules apply to your use of the network.
 - It needs the **DVStick30**. There is no software voice encoder.
 - It is **not a certified emergency communications system**.
@@ -59,6 +59,7 @@ You must hold a valid amateur radio licence to transmit with PiDroid. You are re
 | You need | Notes |
 |:---------|:------|
 | A computer | PiDroid was built for the Raspberry Pi (4, 400, 5 or 500) running Raspberry Pi OS with the desktop (Debian 12 or 13), and it also runs on a PC running Ubuntu 22.04 or 24.04. Those are the systems it has been tested on. Other Debian-based Linux systems should work with the installer. On any other Linux system you can build PiDroid from the source: it needs Qt 5 and CMake. A desktop session is required. |
+| A screen | At least 1024 × 600 pixels, which is the size of the common 7-inch Raspberry Pi display, or larger. PiDroid opens inside the screen and you can enlarge the window. Smaller screens are not supported yet. |
 | A DVStick30 | Plugged into a USB port before you start PiDroid. |
 | A headset | A USB headset with a microphone, or a USB sound card with a microphone and speaker. |
 | An internet connection | Wi-Fi or Ethernet. PiDroid uses ordinary outgoing internet traffic, so you normally do not need to change your router. A wired connection gives the best DMR audio. |
@@ -110,20 +111,20 @@ PiDroid comes as a package containing an installer script. The **README.txt** in
 4. Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi, and less on a faster PC.
 5. If the installer says to log out and back in, do so. This gives you permission to use the DVStick30.
 
-The installer puts PiDroid in `~/dev/pidroid/v2.0` and adds a **PiDroid** entry to your menu.
+The installer puts PiDroid in `~/dev/pidroid/v3.0` and adds a **PiDroid** entry to your menu.
 
 ## 3.2 Updating
 
 Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to **move the old copy aside**. Answer **y**. Your old copy is kept with a name ending in `.bak.<date>`. Your settings and your QSO log are kept, because they live in your home folder and not in the program folder.
 
-If you used PiDroid 1.0, version 2.0 installs beside it in its own folder and uses the same settings file, so your callsign and YSF settings carry over. Contacts that version 1.0 logged appear in the QSO Log marked **heard**.
+If you used PiDroid 1.0 or 2.0, version 3.0 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked **heard**.
 
 # 4. First start
 
 Start PiDroid from the menu (search for **PiDroid**), or in a terminal:
 
 ```
-~/dev/pidroid/v2.0/run_pidroid.sh
+~/dev/pidroid/v3.0/run_pidroid.sh
 ```
 
 The first time, the **Settings** window opens by itself. PiDroid has no built-in callsign, reflector, DMR ID or password, so nothing is filled in.
@@ -139,12 +140,14 @@ The Quick Start Guide walks through a first test on the Parrot.
 
 # 5. A tour of the main window
 
+PiDroid opens inside the screen it starts on. You can make the window larger, and the dial and the Last Heard list grow with it. The smallest size is about 940 × 400 pixels, so the window needs a screen of at least 1024 × 600.
+
 ![Figure 5.1. The main window in YSF mode, with each part numbered.](images/main_tour.png){width=5.2in}
 
 | # | Part | What it does |
 |:-:|:-----|:-------------|
 | 1 | **Connection** line | Shows the reflector or master address, and the local port PiDroid is using, once you are linked. Shows `Connection: --` when you are not. |
-| 2 | **Status lights** | The top light shows the link to the reflector or master. The bottom light shows the DVStick30. See Chapter 11. |
+| 2 | **Status lights** | The left light shows the link to the reflector or master. The right light shows the DVStick30. See Chapter 11. |
 | 3 | **Reflector** box | Choose a reflector, or type to search the list. It is locked while you are linked. |
 | 4 | **Link** | Connects to the chosen reflector. |
 | 5 | **Unlink** | Disconnects. It is only available while you are linked. |
@@ -158,7 +161,7 @@ The Quick Start Guide walks through a first test on the Parrot.
 | 13 | **Settings** | Opens the Settings window (Chapter 10). |
 | 14 | **Help** | Shows information about PiDroid and this manual. |
 | 15 | **QSO Log** | Opens your log of confirmed contacts (Chapter 9). |
-| 16 | **Mode buttons** | **YSF** and **DMR** switch mode. **D-STAR** is greyed out: it is not yet available in PiDroid v2.0. The current mode is also shown as a badge at the top. |
+| 16 | **Mode buttons** | **YSF** and **DMR** switch mode. **D-STAR** is greyed out: it is not yet available in PiDroid v3.0. The current mode is also shown as a badge at the top. |
 
 ## 5.1 The main window in DMR mode
 
@@ -194,7 +197,7 @@ When you pick one, PiDroid remembers it for next time.
 
 > **Test first.** The **Parrot** reflector (US-PA Parrot, 22022) plays your own voice back to you. Use it to check your headset without calling anyone.
 
-Click **Link**. The top status light shows **Connecting...** and then green **Connected**. If the reflector does not answer within about 8 seconds, it shows **No reply from reflector**.
+Click **Link**. The left status light shows **Connecting...** and then green **Connected**. If the reflector does not answer within about 8 seconds, it shows **No reply from reflector**.
 
 The Reflector box is locked while you are linked. To change: click **Unlink**, choose the new reflector, then click **Link**.
 
@@ -206,7 +209,7 @@ To link automatically at start, tick **Enable at Start** on the **YSF** tab in S
 
 Before you can log in, open **Settings**, **DMR** tab, and enter your **DMR ID** and your **BrandMeister password** (section 10.4). Choose the **master** for your region. The master shown in a new installation, 3102, is **only an example**.
 
-Click **Link**. PiDroid logs in to the master. The top light shows **Connecting...** and then green **Connected**. If the master does not answer, it shows **No reply from master**.
+Click **Link**. PiDroid logs in to the master. The left light shows **Connecting...** and then green **Connected**. If the master does not answer, it shows **No reply from master**.
 
 The **TG** box offers a few favourites first (91 Worldwide, 93 North America, 3100 USA, 3148 Texas, 310 TAC 310, 9 Local and the Parrot), then the whole BrandMeister list. You can also type any talkgroup number.
 
@@ -473,7 +476,7 @@ A red message is a problem. An amber message is a warning. Several can show at o
 | **Others cannot hear me** | Does the dial move when you talk? If not, check the microphone on the Audio tab and in the system Sound settings. In a terminal, `arecord -l` lists the capture devices. |
 | **Sound is too quiet or too loud** | See section 7.4. |
 | **Audio breaks up** | Usually the internet. Try a wired connection, or get closer to the Wi-Fi. For YSF a different reflector may help. For DMR see section 8.1, and try a larger **Playback Buffer**. |
-| **PTT does nothing** | You must be linked (top light green). In DMR you must also have a talkgroup other than 0. |
+| **PTT does nothing** | You must be linked (left light green). In DMR you must also have a talkgroup other than 0. |
 | **DMR will not log in** | Check your DMR ID and password on the DMR tab. The password is the BrandMeister **hotspot security password**, not your website password. If you have not set one yet, see section 2.1. Check the master host and port. Look at `pidroid.log` for the reason. |
 | **The space bar types a space instead of keying** | You are typing in a text box. Click in the main window, away from the box. |
 | **"No reply from reflector" / "No reply from master"** | Check the internet. The reflector may be down: try another. For DMR, check the master host. |
@@ -510,7 +513,7 @@ To report a problem, send **pidroid.log** from the folder `~/.local/share/pidroi
 These are for people who like to tune things. They may change in later versions. Start PiDroid from a terminal with the setting in front of the command. For example:
 
 ```
-PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v2.0/run_pidroid.sh
+PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0/run_pidroid.sh
 ```
 
 | Setting | Default | What it does |
@@ -527,7 +530,7 @@ PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v2.0/run_pidroid.sh
 Delete these:
 
 ```
-rm -rf ~/dev/pidroid/v2.0
+rm -rf ~/dev/pidroid/v3.0
 rm -f  ~/.local/share/applications/pidroid.desktop
 rm -f  ~/.config/pidroid.ini
 rm -rf ~/.config/pidroid

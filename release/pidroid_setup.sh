@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# pidroid_setup.sh - PiDroid v2.0 installer
+# pidroid_setup.sh - PiDroid v3.0 installer
 # K5GDE | PiDroid Project
 #
 # Checks and installs dependencies, installs the source, builds, verifies.
@@ -17,7 +17,7 @@
 
 set -uo pipefail
 
-PIDROID_VER="2.0"
+PIDROID_VER="3.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_BASE="$HOME/dev/pidroid"
 TARGET="$INSTALL_BASE/v$PIDROID_VER"

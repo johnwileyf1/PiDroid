@@ -4,6 +4,7 @@
 
 #include "app/Version.h"
 #include "gui/MainWindow.h"
+#include "gui/ScreenFit.h"
 #include "ui_MainWindow.h"
 #include "core/PipelineController.h"
 #include "core/DmrDirectory.h"
@@ -296,6 +297,14 @@ void MainWindow::startupSequence()
 MainWindow::~MainWindow()
 {
     qApp->removeEventFilter(this);
+    // Stop the pipeline while the UI still exists. Stopping ends any call in
+    // progress and emits signals whose slots touch ui; if the pipeline were
+    // left to be destroyed after "delete ui" (as a child object) that would
+    // crash when the window is closed during a received call.
+    if (pipeline_) {
+        pipeline_->disconnect(this);
+        pipeline_->stop();
+    }
     delete ui;
 }
 
@@ -795,7 +804,7 @@ void MainWindow::onLastHeardClicked(const QString& shown, const QString& rawId, 
     } else if (chosen == prev) {
         QDialog dlg(this);
         dlg.setWindowTitle(tr("Previous contacts with %1").arg(base.isEmpty() ? shown : base));
-        dlg.resize(720, 300);
+        dlg.resize(fittedSize(this, QSize(720, 300)));
         auto* lay = new QVBoxLayout(&dlg);
         auto* t = new QTableWidget(hist.size(), 7, &dlg);
         t->setHorizontalHeaderLabels(QStringList() << tr("Date (UTC)") << tr("Start") << tr("Dur (s)")
@@ -886,7 +895,7 @@ void MainWindow::onHelpClicked()
         QDialog* v = new QDialog(this);
         v->setAttribute(Qt::WA_DeleteOnClose);
         v->setWindowTitle(title);
-        v->resize(880, 700);
+        v->resize(fittedSize(this, QSize(880, 700)));
         QVBoxLayout* vl = new QVBoxLayout(v);
         QTextBrowser* br = new QTextBrowser(v);
         br->setSource(QUrl::fromLocalFile(path));
@@ -1386,8 +1395,8 @@ void MainWindow::applyModeUi()
         : tr("PiDroid is in YSF mode (System Fusion reflectors)."));
     updateModeButtons();
 
-    setWindowTitle(QStringLiteral("PiDroid v") + QStringLiteral(PIDROID_VERSION)
-                   + (dmr_ ? QStringLiteral(" - DMR") : QString()));
+    // The title is the same in every mode; the mode badge shows which one.
+    setWindowTitle(QStringLiteral("PiDroid v") + QStringLiteral(PIDROID_VERSION));
 
     ui->lblReflectorTitle->setText(dmr_ ? tr("MASTER") : tr("REFLECTOR"));
     ui->cmbReflector->setVisible(!dmr_);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(PiDroid VERSION 2.0)
+project(PiDroid VERSION 3.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -39,6 +39,7 @@ include_directories(
 # see them). Plain headers are found through include_directories.
 set(HEADERS
     include/gui/MainWindow.h
+    include/gui/ScreenFit.h
     include/gui/QsoLogDialog.h
     include/gui/SettingsDialog.h
     include/gui/LogoBadge.h

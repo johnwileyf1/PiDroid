@@ -3,6 +3,7 @@
 // Part of PiDroid: https://github.com/johnwileyf1/PiDroid. See COPYING; NO WARRANTY.
 
 #include "gui/QsoLogDialog.h"
+#include "gui/ScreenFit.h"
 #include "app/AppConfig.h"
 #include "app/PiPaths.h"
 #include "core/QsoLogStore.h"
@@ -151,7 +152,7 @@ QString repairText(const QsoRepairReport& r)
 QsoLogDialog::QsoLogDialog(QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(tr("QSO Log"));
-    resize(940, 480);
+    resize(fittedSize(this, QSize(940, 480)));
 
     auto* lay = new QVBoxLayout(this);
 

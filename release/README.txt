@@ -1,4 +1,4 @@
-PiDroid v2.0
+PiDroid v3.0
 YSF and DMR digital voice client for the Raspberry Pi
 By K5GDE and N5RWK
 =====================================================================
@@ -33,7 +33,7 @@ WHAT YOU NEED
 WHAT IS IN THIS PACKAGE
 
   pidroid_setup.sh       The installer. This is the only thing you run.
-  pidroid_v2.0.tar.gz   PiDroid source code (the installer uses it).
+  pidroid_v3.0.tar.gz   PiDroid source code (the installer uses it).
   README.txt             This file.
   NOTICE.txt             Credits and licence notices.
   COPYING                The GNU General Public License.
@@ -45,8 +45,8 @@ INSTALLING
 1. Unpack the package. In a terminal, in the folder holding the
    package file:
 
-       tar xzf pidroid_v2.0_package.tar.gz
-       cd pidroid_v2.0_package
+       tar xzf pidroid_v3.0_package.tar.gz
+       cd pidroid_v3.0_package
 
    (Your file may have a slightly different name. Use the name you
    were given.)
@@ -73,7 +73,7 @@ INSTALLING
 4. If the installer says to log out and back in, do so. This gives
    you permission to use the DVStick30.
 
-PiDroid is installed in ~/dev/pidroid/v2.0
+PiDroid is installed in ~/dev/pidroid/v3.0
 
 The installer writes a log of what it did to ~/pidroid_install_<date>.log
 Please send that file if the installation fails.
@@ -82,7 +82,7 @@ Please send that file if the installation fails.
 STARTING PIDROID
 
   * Open the menu and search for "PiDroid", or
-  * In a terminal:   ~/dev/pidroid/v2.0/run_pidroid.sh
+  * In a terminal:   ~/dev/pidroid/v3.0/run_pidroid.sh
 
 
 FIRST USE (FIVE MINUTES)
@@ -93,8 +93,8 @@ FIRST USE (FIVE MINUTES)
 2. Click in the Reflector box, type "Parrot", and pick
    "US-PA Parrot (22022)". The Parrot plays your own voice back so
    you can test without calling anyone.
-3. Click Link. The top light should turn green (Connected) and the
-   bottom light should read "DVStick30 ready".
+3. Click Link. The left light should turn green (Connected) and the
+   right light should read "DVStick30 ready".
 4. Hold the PTT button (or hold the space bar). Wait for the beep,
    say "This is <your callsign> testing", and release.
 5. You should hear your voice played back.
@@ -177,7 +177,7 @@ FILES PIDROID USES
 
 REMOVING PIDROID
 
-    rm -rf ~/dev/pidroid/v2.0
+    rm -rf ~/dev/pidroid/v3.0
     rm -f  ~/.local/share/applications/pidroid.desktop
     rm -f  ~/.config/pidroid.ini
     rm -rf ~/.local/share/pidroid

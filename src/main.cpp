@@ -11,6 +11,7 @@
 #include <QGuiApplication>
 #include <QStandardPaths>
 #include "gui/MainWindow.h"
+#include "gui/ScreenFit.h"
 #include "utils/Logger.h"
 #include <QMutex>
 #include <QMutexLocker>
@@ -96,6 +97,8 @@ int main(int argc, char *argv[])
         "log file: " + logPath.toStdString());
 
     PiDroid::MainWindow window;
+    // Open at the layout's preferred size, but never larger than the screen.
+    window.resize(PiDroid::fittedSize(&window, window.sizeHint()));
     window.show();
 
     return app.exec();

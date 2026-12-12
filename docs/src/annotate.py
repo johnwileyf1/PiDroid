@@ -40,6 +40,10 @@ def crop_app(im):
 def annotate(rawdir, outdir, src, dst, marks, r=12):
     base, ox, oy = crop_app(Image.open(os.path.join(rawdir, src)).convert("RGB"))
     base = base.convert("RGBA")
+    # Extra white strip at the bottom, so badges placed just below the footer buttons are not clipped.
+    ext = Image.new("RGBA", (base.width, base.height + 14), (255, 255, 255, 255))
+    ext.paste(base, (0, 0))
+    base = ext
     layer = Image.new("RGBA", (base.width * S, base.height * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for mk in marks:
@@ -129,38 +133,38 @@ SHOT2 = "shot2_ysf_linked.png"    # YSF linked, own TX (red) and a reply (green)
 
 # Quick Start Figure 1 and Manual Figure 5.1 both come from shot 1.
 MAIN_QS = [
-    (1, (205, 768), 10),    # Settings
-    (2, (560, 160)),    # Reflector box
-    (3, (886, 146)),    # Link
-    (4, (60, 714)),     # PTT
-    (5, (945, 84)),     # status lights
+    (1, (151, 559), 10),    # Settings (badge below the button)
+    (2, (500, 137)),    # Reflector box
+    (3, (798, 124), 8),     # Link (badge on the button's top-right corner)
+    (4, (425, 470)),    # PTT
+    (5, (860, 70)),     # status lights
 ]
 SHOT4 = "shot4_qso_log.png"       # QSO Log window with records
 SHOT3 = "shot3_dmr_linked.png"    # DMR linked, Last Heard filled, QSO question bar showing
 
 MAIN_LINKED = [
-    (1, (946, 84)),     # both lights green
-    (2, (964, 147)),    # Link greyed, Unlink ready
-    (3, (800, 301)),    # own transmission in red
-    (4, (130, 487)),    # TX / RX status
+    (1, (872, 70)),     # both lights green
+    (2, (810, 124), 8),     # Link greyed, Unlink ready
+    (3, (760, 247), 10),    # own transmission in red
+    (4, (242, 488), 8),     # TX / RX status
 ]
 MAIN_TOUR = [
-    (1, (668, 84)),     # connection line
-    (2, (945, 84)),     # status lights
-    (3, (560, 160)),    # reflector box
-    (4, (886, 146)),    # Link
-    (5, (968, 146)),    # Unlink
-    (6, (80, 300)),     # dial
-    (7, (262, 486)),    # TX / RX / ALC line
-    (8, (426, 486)),    # Mute speaker
-    (9, (300, 590)),    # current call
-    (10, (60, 714)),    # PTT
-    (11, (780, 400)),   # last heard
-    (12, (109, 768), 10),   # Show log
-    (13, (205, 768), 10),   # Settings
-    (14, (276, 768), 10),   # Help
-    (15, (377, 768), 10),   # QSO Log
-    (16, (500, 765), 9),   # mode buttons
+    (1, (412, 70)),     # connection line
+    (2, (860, 70)),     # status lights
+    (3, (500, 137)),    # reflector box
+    (4, (798, 124), 8),     # Link
+    (5, (880, 124), 8),     # Unlink
+    (6, (45, 262)),     # dial
+    (7, (242, 488), 8),     # TX / RX / ALC line
+    (8, (267, 488), 8),     # Mute speaker
+    (9, (486, 300)),    # current call
+    (10, (425, 470)),   # PTT
+    (11, (740, 350)),   # last heard
+    (12, (59, 559), 10),    # Show log   (footer badges sit just below the buttons)
+    (13, (151, 559), 10),   # Settings
+    (14, (232, 559), 10),   # Help
+    (15, (313, 559), 10),   # QSO Log
+    (16, (485, 559), 10),   # mode buttons
 ]
 
 if __name__ == "__main__":
@@ -172,7 +176,8 @@ if __name__ == "__main__":
         annotate(rawdir, outdir, SHOT2, "main_linked.png", MAIN_LINKED)
     if os.path.exists(os.path.join(rawdir, SHOT3)):
         plain(rawdir, outdir, SHOT3, "main_dmr.png")
-        region(rawdir, outdir, SHOT3, "qso_strip.png", (0, 700, 1000, 830))
+        # qso_strip.png (the QSO question bar and the bottom buttons) is kept from the v2.0 capture:
+        # the bar and the buttons look the same in 3.0. Re-cut it from a new shot with region() if that changes.
     if os.path.exists(os.path.join(rawdir, SHOT4)):
         qso_log_figure(rawdir, outdir, SHOT4, "qso_log.png")
     for src, (dst, marks) in TABS.items():
