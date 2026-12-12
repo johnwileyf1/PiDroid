@@ -1,6 +1,6 @@
 ---
 title: "PiDroid Users Manual"
-subtitle: "Version 3.0.1 — YSF and DMR digital voice for the Raspberry Pi and Linux"
+subtitle: "Version 3.0.2 — YSF and DMR digital voice for the Raspberry Pi and Linux"
 author: "K5GDE and N5RWK"
 ---
 
@@ -43,7 +43,7 @@ PiDroid uses a **DVStick30** (a small USB device) to convert your voice to the d
 ## 1.2 What PiDroid is not
 
 - It is **not a radio.** It does not transmit on the air by itself. It puts your voice on the internet.
-- It supports **YSF and DMR (BrandMeister)**. **D-STAR** and **FCS rooms** are **not yet available in PiDroid v3.0.1**. The D-STAR button is greyed out.
+- It supports **YSF and DMR (BrandMeister)**. **D-STAR** and **FCS rooms** are **not yet available in PiDroid v3.0.2**. The D-STAR button is greyed out.
 - It is **not a hotspot.** PiDroid uses BrandMeister's terminal protocol, which is meant for software with no radio of its own. BrandMeister's own rules apply to your use of the network.
 - It needs the **DVStick30**. There is no software voice encoder.
 - It is **not a certified emergency communications system**.
@@ -111,20 +111,20 @@ PiDroid comes as a package containing an installer script. The **README.txt** in
 4. Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi, and less on a faster PC.
 5. If the installer says to log out and back in, do so. This gives you permission to use the DVStick30.
 
-The installer puts PiDroid in `~/dev/pidroid/v3.0.1` and adds a **PiDroid** entry to your menu.
+The installer puts PiDroid in `~/dev/pidroid/v3.0.2` and adds a **PiDroid** entry to your menu.
 
 ## 3.2 Updating
 
 Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to **move the old copy aside**. Answer **y**. Your old copy is kept with a name ending in `.bak.<date>`. Your settings and your QSO log are kept, because they live in your home folder and not in the program folder.
 
-If you used PiDroid 1.0, 2.0 or 3.0, version 3.0.1 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked **heard**.
+If you used PiDroid 1.0, 2.0, 3.0 or 3.0.1, version 3.0.2 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked **heard**.
 
 # 4. First start
 
 Start PiDroid from the menu (search for **PiDroid**), or in a terminal:
 
 ```
-~/dev/pidroid/v3.0.1/run_pidroid.sh
+~/dev/pidroid/v3.0.2/run_pidroid.sh
 ```
 
 The first time, the **Settings** window opens by itself. PiDroid has no built-in callsign, reflector, DMR ID or password, so nothing is filled in.
@@ -513,7 +513,7 @@ To report a problem, send **pidroid.log** from the folder `~/.local/share/pidroi
 These are for people who like to tune things. They may change in later versions. Start PiDroid from a terminal with the setting in front of the command. For example:
 
 ```
-PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.1/run_pidroid.sh
+PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.2/run_pidroid.sh
 ```
 
 | Setting | Default | What it does |
@@ -530,7 +530,7 @@ PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.1/run_pidroid.sh
 Delete these:
 
 ```
-rm -rf ~/dev/pidroid/v3.0.1
+rm -rf ~/dev/pidroid/v3.0.2
 rm -f  ~/.local/share/applications/pidroid.desktop
 rm -f  ~/.config/pidroid.ini
 rm -rf ~/.config/pidroid

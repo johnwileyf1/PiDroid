@@ -155,6 +155,9 @@ void LastHeardWidget::begin(const QString& call, const QString& dest, bool isTx)
     setItem(0, 2, mk(dest.trimmed(), txt));
     setItem(0, 3, mk("0:00", txt));
     while (rowCount() > kMaxRows) removeRow(rowCount() - 1);
+    // New calls go in at the top; keep the newest one in view even if the list
+    // was scrolled down earlier.
+    scrollToTop();
     timer_.start();
 }
 

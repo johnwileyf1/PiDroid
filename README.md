@@ -33,8 +33,8 @@ PiDroid lets you talk on Yaesu System Fusion (YSF) reflectors and on BrandMeiste
 Download the release package from the [Releases](../../releases) page, then:
 
 ```
-tar xzf pidroid_v3.0.1_package.tar.gz
-cd pidroid_v3.0.1_package
+tar xzf pidroid_v3.0.2_package.tar.gz
+cd pidroid_v3.0.2_package
 sha256sum -c SHA256SUMS
 ./pidroid_setup.sh
 ```
@@ -45,8 +45,8 @@ To build from source yourself, see [For developers](#for-developers).
 
 ## Documentation
 
-- Quick Start Guide: `docs/PiDroid_Quick_Start_Guide_v3.0.1.docx`
-- Users Manual: `docs/PiDroid_Users_Manual_v3.0.1.docx`
+- Quick Start Guide: `docs/PiDroid_Quick_Start_Guide_v3.0.2.docx`
+- Users Manual: `docs/PiDroid_Users_Manual_v3.0.2.docx`
 
 Both are also available inside PiDroid under **Help**.
 

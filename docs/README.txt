@@ -1,4 +1,4 @@
-PiDroid v3.0.1
+PiDroid v3.0.2
 YSF and DMR digital voice client for the Raspberry Pi
 By K5GDE and N5RWK
 =====================================================================
@@ -45,8 +45,8 @@ INSTALLING
 1. Unpack the package. In a terminal, in the folder holding the
    package file:
 
-       tar xzf pidroid_v3.0.1_package.tar.gz
-       cd pidroid_v3.0.1_package
+       tar xzf pidroid_v3.0.2_package.tar.gz
+       cd pidroid_v3.0.2_package
 
    (Your file may have a slightly different name. Use the name you
    were given.)
@@ -73,7 +73,7 @@ INSTALLING
 4. If the installer says to log out and back in, do so. This gives
    you permission to use the DVStick30.
 
-PiDroid is installed in ~/dev/pidroid/v3.0.1
+PiDroid is installed in ~/dev/pidroid/v3.0.2
 
 The installer writes a log of what it did to ~/pidroid_install_<date>.log
 Please send that file if the installation fails.
@@ -82,7 +82,7 @@ Please send that file if the installation fails.
 STARTING PIDROID
 
   * Open the menu and search for "PiDroid", or
-  * In a terminal:   ~/dev/pidroid/v3.0.1/run_pidroid.sh
+  * In a terminal:   ~/dev/pidroid/v3.0.2/run_pidroid.sh
 
 
 FIRST USE (FIVE MINUTES)
@@ -177,7 +177,7 @@ FILES PIDROID USES
 
 REMOVING PIDROID
 
-    rm -rf ~/dev/pidroid/v3.0.1
+    rm -rf ~/dev/pidroid/v3.0.2
     rm -f  ~/.local/share/applications/pidroid.desktop
     rm -f  ~/.config/pidroid.ini
     rm -rf ~/.local/share/pidroid

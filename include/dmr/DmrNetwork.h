@@ -84,7 +84,7 @@ public:
     void setDmrId(quint32 id)               { dmrId_ = id; }
     void setPassword(const QString& pw)     { password_ = pw; }
     void setTalkgroup(quint32 tg)           { talkgroup_ = tg; }   // 0 = listen only
-    void setDescription(const QString& d)   { description_ = d; }  // "PiDroid 3.0.1"
+    void setDescription(const QString& d)   { description_ = d; }  // "PiDroid 3.0.2"
     // Defaults 5000, 5000, 15000, 10000. Shorter values are for tests.
     void setTimings(quint32 keepAliveMs, quint32 loginTimeoutMs,
                     quint32 silenceMs, quint32 retryMs);
