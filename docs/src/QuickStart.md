@@ -1,6 +1,6 @@
 ---
 title: "PiDroid Quick Start Guide"
-subtitle: "Version 3.0 — YSF and DMR digital voice for the Raspberry Pi and Linux"
+subtitle: "Version 3.0.1 — YSF and DMR digital voice for the Raspberry Pi and Linux"
 author: "K5GDE and N5RWK"
 ---
 
@@ -31,7 +31,7 @@ For **YSF** you need nothing more.
 Open the menu and search for **PiDroid**. You can also type this in a terminal:
 
 ```
-~/dev/pidroid/v3.0/run_pidroid.sh
+~/dev/pidroid/v3.0.1/run_pidroid.sh
 ```
 
 If the installer told you to log out and back in, do that first.

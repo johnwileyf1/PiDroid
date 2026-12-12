@@ -31,10 +31,12 @@ tar cf "$OUT/pidroid_v$VER.tar" -C "$SRC_BASE" \
     --exclude='patch_*.py' --exclude='trim*.py' --exclude='*.pre-*' \
     --exclude="$NAME/build_output.txt" --exclude='*.png' --exclude='.git' \
     "$NAME" || die "tar failed"
-# The *.png exclusion above would also drop the help screenshots, so add them back.
+# The *.png exclusion above would also drop the help screenshots and the checkbox
+# tick image the build needs (gui/talkgroups.qrc), so add them back.
 [ -f "$SRC/docs/QuickStart.html" ] && [ -f "$SRC/docs/UsersManual.html" ] || die "docs/ HTML files missing"
 [ -d "$SRC/docs/images" ] || die "docs/images missing"
-tar rf "$OUT/pidroid_v$VER.tar" -C "$SRC_BASE" "$NAME/docs/images" || die "adding docs images failed"
+[ -f "$SRC/gui/check.png" ] || die "gui/check.png missing"
+tar rf "$OUT/pidroid_v$VER.tar" -C "$SRC_BASE" "$NAME/docs/images" "$NAME/gui/check.png" || die "adding docs images / gui/check.png failed"
 gzip -9 "$OUT/pidroid_v$VER.tar" || die "gzip failed"
 
 cp "$HERE/pidroid_setup.sh" "$HERE/README.txt" "$HERE/NOTICE.txt" "$OUT/" || die "copy failed"
@@ -57,6 +59,7 @@ echo "$LIST" | grep -q '\.bak' && die ".bak files leaked into tarball"
 for f in QuickStart.html UsersManual.html images/main_tour.png images/main_quickstart.png; do
     echo "$LIST" | grep -q "^$NAME/docs/$f$" || die "docs/$f missing from tarball"
 done
+echo "$LIST" | grep -q "^$NAME/gui/check.png$" || die "gui/check.png missing from tarball"
 for f in YSFFICH YSFConvolution CRCenc Golay24128; do
     echo "$LIST" | grep -q "/$f\.cpp$" || die "$f.cpp missing from tarball"
 done

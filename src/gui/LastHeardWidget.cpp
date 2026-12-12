@@ -6,6 +6,8 @@
 #include <QHeaderView>
 #include <QTableWidgetItem>
 #include <QFont>
+#include <QFontMetrics>
+#include <QFont>
 #include <QRegularExpression>
 #include <QMouseEvent>
 #include <QCursor>
@@ -87,8 +89,19 @@ LastHeardWidget::LastHeardWidget(QWidget* parent) : QTableWidget(0, 4, parent)
     horizontalHeaderItem(1)->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     verticalHeader()->setVisible(false);
     verticalHeader()->setDefaultSectionSize(26);
-    horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-    horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    // Time sizes to its text. Callsign is held to about 8 characters (longer
+    // ones are elided) so a narrow screen keeps To and Dur visible; those two
+    // share whatever width is left.
+    horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    horizontalHeader()->setSectionResizeMode(1, QHeaderView::Fixed);
+    horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
+    {
+        QFont bold = font();
+        bold.setBold(true);
+        const int w = QFontMetrics(bold).horizontalAdvance(QStringLiteral("KK4ABCD/"));
+        horizontalHeader()->resizeSection(1, w + 16);
+    }
     horizontalHeader()->setHighlightSections(false);
     setEditTriggers(QAbstractItemView::NoEditTriggers);
     setSelectionMode(QAbstractItemView::NoSelection);

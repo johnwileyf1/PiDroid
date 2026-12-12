@@ -92,5 +92,5 @@ def build(md, out, title):
     doc.save(out)
     print("built", out)
 
-build("QuickStart.md", "PiDroid_Quick_Start_Guide_v3.0.docx", "PiDroid v3.0 — Quick Start Guide")
-build("UsersManual.md", "PiDroid_Users_Manual_v3.0.docx", "PiDroid v3.0 — Users Manual")
+build("QuickStart.md", "PiDroid_Quick_Start_Guide_v3.0.1.docx", "PiDroid v3.0.1 — Quick Start Guide")
+build("UsersManual.md", "PiDroid_Users_Manual_v3.0.1.docx", "PiDroid v3.0.1 — Users Manual")

@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/data">
         <file>bm_talkgroups.json</file>
+        <file>check.png</file>
     </qresource>
 </RCC>

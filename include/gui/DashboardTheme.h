@@ -40,6 +40,11 @@ QCalendarWidget QMenu { background:#112A31; color:#E6F4F1; }
 QCalendarWidget QAbstractItemView:enabled { background:#0F2429; color:#E6F4F1;
     selection-background-color:#14A89A; selection-color:#06201C; }
 QCalendarWidget QAbstractItemView:disabled { color:#5C7C81; }
+QCheckBox { spacing:8px; background:transparent; }
+QCheckBox::indicator { width:18px; height:18px; border:1px solid #2A6A72; border-radius:4px; background:#0F2429; }
+QCheckBox::indicator:hover { border-color:#2DD4BF; }
+QCheckBox::indicator:checked { background:#14A89A; border-color:#2DD4BF; image:url(:/data/check.png); }
+QCheckBox::indicator:disabled { background:#112A31; border-color:#173038; }
 QTabWidget::pane { border:1px solid #1E4A52; border-radius:8px; }
 QTabBar::tab { background:#112A31; padding:6px 14px; border:1px solid #1E4A52;
     border-top-left-radius:8px; border-top-right-radius:8px; }

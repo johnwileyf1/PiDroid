@@ -22,6 +22,9 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QRegularExpression>
+#include <QSpinBox>
+#include <QTimer>
+#include <QEvent>
 #include <QVBoxLayout>
 #include <vector>
 
@@ -125,6 +128,32 @@ static DeviceLists enumerateDevices()
     return l;
 }
 
+namespace {
+// A spin box that shows placeholder text for 0 ("(not set)", "(none)") rejects
+// typed digits while that text is on screen. Selecting the whole field when it
+// gets focus, or is clicked while showing the placeholder, means the first
+// digit typed replaces the placeholder.
+class SelectAllOnFocus : public QObject {
+public:
+    explicit SelectAllOnFocus(QSpinBox* box) : QObject(box), box_(box) {
+        if (QLineEdit* le = box_->findChild<QLineEdit*>())
+            le->installEventFilter(this);
+    }
+    bool eventFilter(QObject* o, QEvent* e) override {
+        const bool placeholderShown = !box_->specialValueText().isEmpty()
+                                      && box_->value() == box_->minimum();
+        if (e->type() == QEvent::FocusIn
+            || (e->type() == QEvent::MouseButtonPress && placeholderShown)) {
+            QPointer<QSpinBox> b(box_);
+            QTimer::singleShot(0, o, [b]() { if (b) b->selectAll(); });
+        }
+        return QObject::eventFilter(o, e);
+    }
+private:
+    QSpinBox* box_;
+};
+}  // namespace
+
 SettingsDialog::SettingsDialog(QWidget* parent)
     : QDialog(parent)
     , ui(new Ui::SettingsDialog)
@@ -175,6 +204,8 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     // Tooltips (patch 11)
     ui->cmbMode->setToolTip(tr("Choose the mode PiDroid opens in, or have it ask each time. Switch modes any time with the buttons at the bottom of the main window."));
     ui->txtCallsign->setToolTip(tr("Your amateur radio callsign. Required to link."));
+    new SelectAllOnFocus(ui->spinDmrId);
+    new SelectAllOnFocus(ui->spinDmrTalkgroup);
     ui->spinDmrId->setToolTip(tr("Your DMR ID (the number from RadioID.net). Required to log in."));
     ui->spinDmrTalkgroup->setToolTip(tr("The talkgroup to listen to, for example 91. (none) listens only to the static talkgroups set on your BrandMeister account."));
     ui->txtDmrPassword->setToolTip(tr("Your BrandMeister hotspot security password (from your BrandMeister account). Required to log in."));
