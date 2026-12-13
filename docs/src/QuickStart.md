@@ -1,6 +1,6 @@
 ---
 title: "PiDroid Quick Start Guide"
-subtitle: "Version 3.0.2 — YSF and DMR digital voice for the Raspberry Pi and Linux"
+subtitle: "Version 3.0.3 — YSF and DMR digital voice for the Raspberry Pi and Linux"
 author: "K5GDE and N5RWK"
 ---
 
@@ -31,7 +31,7 @@ For **YSF** you need nothing more.
 Open the menu and search for **PiDroid**. You can also type this in a terminal:
 
 ```
-~/dev/pidroid/v3.0.2/run_pidroid.sh
+~/dev/pidroid/v3.0.3/run_pidroid.sh
 ```
 
 If the installer told you to log out and back in, do that first.
@@ -99,7 +99,7 @@ In DMR mode, Link logs in to the BrandMeister master, and **Unlink** logs out.
 3. Wait for the short **beep**, then speak for a few seconds: *"This is K5GDE testing."*
 4. **Release.** A moment later the Parrot plays your voice back.
 
-If you hear yourself, PiDroid is working in both directions. The dial shows your voice level while you talk: normal speech should reach the middle to upper part of the dial and should not stay in the red.
+If you hear yourself, PiDroid is working in both directions. The dial shows the level you are sending while you talk: normal speech should move the needle around the small amber mark, and it drops back between words.
 
 # Step 6 — Go on the air
 

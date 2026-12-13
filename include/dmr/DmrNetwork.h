@@ -185,6 +185,8 @@ private:
     bool    wasConnected_ = false;
     bool    failureSeen_ = false;
     bool    noRetry_ = false;
+    bool    everConnected_ = false;   // a login was accepted earlier in this session
+    int     refusalsInARow_ = 0;      // refusals since the last accepted login
     quint64 retryAt_ = 0;
     quint64 lastHealthMs_ = 0;
 };

@@ -5,6 +5,7 @@
 // src/dmr/DmrNetwork.cpp
 
 #include "dmr/DmrNetwork.h"
+#include "dmr/LoginRetryPolicy.h"
 #include "dmr/DmrModeFramer.h"
 #include "core/RxRecordPath.h"
 #include "utils/Logger.h"
@@ -117,6 +118,8 @@ void DmrNetwork::start(const QString& host, quint16 port, const QString& /*calls
     wasConnected_ = false;
     failureSeen_  = false;
     noRetry_      = false;
+    everConnected_ = false;
+    refusalsInARow_ = 0;
     lastHealthMs_ = 0;
     rx_.reset();
     rtSeq_ = 0;
@@ -555,6 +558,8 @@ void DmrNetwork::checkState()
 
     if (st == RewindSession::State::Connected && !wasConnected_) {
         wasConnected_ = true;
+        everConnected_ = true;
+        refusalsInARow_ = 0;
         lastHealthMs_ = t;
         LOG_INFO("DmrNetwork", "login accepted");
         emit connectionHealthChanged(true, 0);
@@ -563,7 +568,18 @@ void DmrNetwork::checkState()
     } else if (st == RewindSession::State::Failed && !failureSeen_) {
         failureSeen_  = true;
         wasConnected_ = false;
-        if (session_->failReason() == RewindSession::Fail::BadPassword) {
+        const quint32 again = (session_->failReason() == RewindSession::Fail::BadPassword)
+            ? refusalRetryDelayMs(everConnected_, ++refusalsInARow_, retryMs_) : 0;
+        if (session_->failReason() == RewindSession::Fail::BadPassword && again > 0) {
+            // Refused after a login that had been accepted: not a wrong
+            // password. Treat it as a network problem and try again.
+            retryAt_ = t + again;
+            LOG_WARN("DmrNetwork", "login refused after an earlier accepted login (attempt " +
+                     std::to_string(refusalsInARow_) + " of " + std::to_string(kLoginRefusalRetries) +
+                     "); treating it as a network problem, will log in again in " +
+                     std::to_string(again) + " ms");
+            emit connectionHealthChanged(false, session_->staleSeconds(t));
+        } else if (session_->failReason() == RewindSession::Fail::BadPassword) {
             noRetry_ = true;
             LOG_ERROR("DmrNetwork", "login refused (wrong password?). Not retrying.");
             emit connectionHealthChanged(false, session_->staleSeconds(t));

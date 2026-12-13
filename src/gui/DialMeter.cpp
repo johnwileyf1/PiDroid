@@ -120,6 +120,14 @@ void DialMeter::paintEvent(QPaintEvent*)
         }
     }
 
+    if (mode_ == Mode::Tx && std::isfinite(markDb_)) {
+        // Where the ALC is trying to hold the speech level.
+        const double ma = (210.0 - 240.0 * (markDb_ - kMinDb) / (kMaxDb - kMinDb)) * M_PI / 180.0;
+        p.setPen(QPen(QColor(245, 185, 66), std::max<qreal>(2.5, R * 0.03), Qt::SolidLine, Qt::FlatCap));
+        p.drawLine(QPointF(c.x() + R * 0.72 * std::cos(ma), c.y() - R * 0.72 * std::sin(ma)),
+                   QPointF(c.x() + R * 0.89 * std::cos(ma), c.y() - R * 0.89 * std::sin(ma)));
+    }
+
     const double pa = (210.0 - 240.0 * peak_) * M_PI / 180.0;
     p.setPen(QPen(Qt::white, 2, Qt::SolidLine, Qt::RoundCap));
     p.drawLine(QPointF(c.x() + R * 0.70 * std::cos(pa), c.y() - R * 0.70 * std::sin(pa)),

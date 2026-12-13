@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(PiDroid VERSION 3.0.2)
+project(PiDroid VERSION 3.0.3)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -50,6 +50,7 @@ set(HEADERS
     include/app/AppConfig.h
     include/core/PipelineController.h
     include/core/TxSession.h
+    include/core/TxLeveler.h
     include/core/RxSession.h
     include/core/DoHResolver.h
     include/core/DmrDirectory.h
@@ -57,6 +58,7 @@ set(HEADERS
     include/core/DmrTalkgroups.h
     include/core/ModeNetwork.h
     include/dmr/DmrNetwork.h
+    include/dmr/LoginRetryPolicy.h
     include/dmr/DmrModeFramer.h
     include/ysf/YSFNetwork.h
     include/ysf/YsfModeNetwork.h

@@ -16,6 +16,7 @@
 #include "gui/LastHeardWidget.h"
 #include "gui/QsoLogDialog.h"
 #include "core/QsoLogStore.h"
+#include "core/TxSession.h"
 #include "gui/LogoBadge.h"
 #include "gui/DashboardTheme.h"
 #include "ysf/YSFDefines.h"
@@ -194,7 +195,10 @@ MainWindow::MainWindow(QWidget* parent)
     buildModeUi();      // badge and mode buttons
     applyModeUi();      // shows the current mode: title, master box, tooltips, PTT
     hwLight_->setToolTip(tr("DVStick30 vocoder. It must be green to transmit or hear audio."));
-    levelMeter_->setToolTip(tr("Audio level: red while you transmit, green while you receive."));
+    levelMeter_->setToolTip(tr("Audio level: red while you transmit, green while you receive. "
+                               "While you transmit it shows the level sent to the vocoder; "
+                               "the amber mark is the level the ALC aims for."));
+    levelMeter_->setTargetMarkDbfs(TxSession::alcTargetDbfs());
 
     // Start-up: ask which mode (if set to), then auto-connect if configured.
     // Deferred via singleShot so the Qt event loop is running (the window is
@@ -403,7 +407,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* ev)
         return QMainWindow::eventFilter(obj, ev);
 
     auto* ke = static_cast<QKeyEvent*>(ev);
-    if (ke->key() != Qt::Key_Space || dmr_)     // DMR cannot transmit yet
+    if (ke->key() != Qt::Key_Space)
         return QMainWindow::eventFilter(obj, ev);
 
     if (t == QEvent::KeyRelease) {
@@ -999,6 +1003,11 @@ void MainWindow::onConnectionHealthChanged(bool registered, int staleSeconds)
 
 void MainWindow::onAudioLevelUpdated(float rawRmsDbfs, float alcGain)
 {
+    // A level event queued from the mic thread can arrive just after PTT is
+    // released. Ignore it, or it would put the meter back in Tx mode (red)
+    // and block the receive levels.
+    if (!txActive_)
+        return;
     levelMeter_->setMode(DialMeter::Mode::Tx);
     levelMeter_->setLevelDbfs(rawRmsDbfs);
     ui->lblAlcGain->setText(tr("ALC: %1x").arg(alcGain, 0, 'f', 1));
@@ -1007,7 +1016,7 @@ void MainWindow::onAudioLevelUpdated(float rawRmsDbfs, float alcGain)
 void MainWindow::onRxLevelUpdated(float rmsDbfs)
 {
     // Ignore stray RX readings while transmitting.
-    if (levelMeter_->mode() == DialMeter::Mode::Tx)
+    if (txActive_)
         return;
     levelMeter_->setMode(DialMeter::Mode::Rx);
     levelMeter_->setLevelDbfs(rmsDbfs);

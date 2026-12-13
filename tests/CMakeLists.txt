@@ -205,3 +205,13 @@ add_test(NAME rewind_capture COMMAND test_rewind_capture)
 add_executable(test_rx_recorder test_rx_recorder.cpp)
 target_include_directories(test_rx_recorder PRIVATE ${PIDROID_INCLUDES})
 add_test(NAME rx_recorder COMMAND test_rx_recorder)
+
+# --- Transmit chain: level, limiter ceiling, high-pass (header only) ---------
+add_executable(test_tx_leveler test_tx_leveler.cpp)
+target_include_directories(test_tx_leveler PRIVATE ${PIDROID_INCLUDES})
+add_test(NAME tx_leveler COMMAND test_tx_leveler)
+
+# --- DMR login retry rule (header only) --------------------------------------
+add_executable(test_login_retry test_login_retry.cpp)
+target_include_directories(test_login_retry PRIVATE ${PIDROID_INCLUDES})
+add_test(NAME login_retry COMMAND test_login_retry)

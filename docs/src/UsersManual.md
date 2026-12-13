@@ -1,6 +1,6 @@
 ---
 title: "PiDroid Users Manual"
-subtitle: "Version 3.0.2 — YSF and DMR digital voice for the Raspberry Pi and Linux"
+subtitle: "Version 3.0.3 — YSF and DMR digital voice for the Raspberry Pi and Linux"
 author: "K5GDE and N5RWK"
 ---
 
@@ -43,7 +43,7 @@ PiDroid uses a **DVStick30** (a small USB device) to convert your voice to the d
 ## 1.2 What PiDroid is not
 
 - It is **not a radio.** It does not transmit on the air by itself. It puts your voice on the internet.
-- It supports **YSF and DMR (BrandMeister)**. **D-STAR** and **FCS rooms** are **not yet available in PiDroid v3.0.2**. The D-STAR button is greyed out.
+- It supports **YSF and DMR (BrandMeister)**. **D-STAR** and **FCS rooms** are **not yet available in PiDroid v3.0.3**. The D-STAR button is greyed out.
 - It is **not a hotspot.** PiDroid uses BrandMeister's terminal protocol, which is meant for software with no radio of its own. BrandMeister's own rules apply to your use of the network.
 - It needs the **DVStick30**. There is no software voice encoder.
 - It is **not a certified emergency communications system**.
@@ -111,20 +111,20 @@ PiDroid comes as a package containing an installer script. The **README.txt** in
 4. Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi, and less on a faster PC.
 5. If the installer says to log out and back in, do so. This gives you permission to use the DVStick30.
 
-The installer puts PiDroid in `~/dev/pidroid/v3.0.2` and adds a **PiDroid** entry to your menu.
+The installer puts PiDroid in `~/dev/pidroid/v3.0.3` and adds a **PiDroid** entry to your menu.
 
 ## 3.2 Updating
 
 Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to **move the old copy aside**. Answer **y**. Your old copy is kept with a name ending in `.bak.<date>`. Your settings and your QSO log are kept, because they live in your home folder and not in the program folder.
 
-If you used PiDroid 1.0, 2.0, 3.0 or 3.0.1, version 3.0.2 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked **heard**.
+If you used PiDroid 1.0, 2.0, 3.0, 3.0.1 or 3.0.2, version 3.0.3 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked **heard**.
 
 # 4. First start
 
 Start PiDroid from the menu (search for **PiDroid**), or in a terminal:
 
 ```
-~/dev/pidroid/v3.0.2/run_pidroid.sh
+~/dev/pidroid/v3.0.3/run_pidroid.sh
 ```
 
 The first time, the **Settings** window opens by itself. PiDroid has no built-in callsign, reflector, DMR ID or password, so nothing is filled in.
@@ -151,7 +151,7 @@ PiDroid opens inside the screen it starts on. You can make the window larger, an
 | 3 | **Reflector** box | Choose a reflector, or type to search the list. It is locked while you are linked. |
 | 4 | **Link** | Connects to the chosen reflector. |
 | 5 | **Unlink** | Disconnects. It is only available while you are linked. |
-| 6 | **Audio Level** dial | Shows how loud your voice is while you transmit, and how loud the received audio is while you listen. The **CLIP** light comes on when the level is too high. |
+| 6 | **Audio Level** dial | Shows the level you are sending while you transmit (the amber mark is the level the Automatic Level Control aims for), and how loud the received audio is while you listen. The **CLIP** light comes on when a level is too high. |
 | 7 | **TX / RX / ALC** line | `TX:` is *active* while you transmit. `RX:` is *active* while you receive. `ALC:` shows the automatic gain (for example `3.2x`) while you transmit. |
 | 8 | **Mute speaker** | Silences received audio. It does not affect transmit or the dial. |
 | 9 | **Current Call** | Shows who is talking and to whom, for example `Call: N5RWK → ALL (Group)`. |
@@ -249,17 +249,21 @@ The space bar works as PTT whenever the PiDroid window is active, except while y
 
 ## 7.4 Your voice level
 
-While you transmit, the **Audio Level** dial shows your microphone level in dBFS (the scale runs from -60 to 0).
+While you transmit, the **Audio Level** dial shows the level PiDroid is sending, in dBFS (the scale runs from -60 to 0). It is measured after the Automatic Level Control (section 7.5), so it shows what the other stations get. A small **amber mark** on the dial at -20 shows the level the Automatic Level Control aims for.
 
-- **Good:** normal speech reaches the middle to upper part of the dial, roughly -24 to -12.
-- **Too quiet:** the needle hardly moves above -48. Received audio will sound grainy. Raise **Input Volume** in Settings, or the microphone volume in the system Sound settings.
-- **Too loud:** the needle sits in the red and the **CLIP** light flashes. Turn the microphone volume down a little.
+- **Good:** while you speak, the needle moves around the amber mark. It drops back between words.
+- **Needle stays far below the mark:** your microphone is too quiet for the Automatic Level Control to bring up. Raise **Input Volume** in Settings, or the microphone volume in the system Sound settings.
+- **Needle stays well above the mark:** your microphone is too loud. Turn the microphone volume down a little.
+
+The **ALC:** number next to the dial (section 7.5) tells you which way to adjust.
 
 ## 7.5 Automatic Level Control (ALC)
 
-PiDroid has an **Automatic Level Control**. It raises quiet voices and lowers loud ones so that you sound at a steady level to everyone. It is on by default. The number next to **ALC:** is the gain it is applying. If that number stays high (above about 10x) while you speak normally, your microphone is too quiet: turn it up.
+PiDroid has an **Automatic Level Control**. It raises quiet voices and lowers loud ones so that you sound at a steady level to everyone. It is on by default. The number next to **ALC:** is the gain it is applying. If that number stays near its top (above about 20x) while you speak normally, your microphone is too quiet: turn it up. If it stays very low (below about 1.5x), your microphone is too loud: turn it down.
 
-You can switch it off with **Use Automatic Level Control** on the **Audio** tab.
+Two things work with the level control to keep your audio clean. A **high-pass filter** at 100 Hz removes thumps, desk rumble and key clicks that carry no speech. A **peak limiter** lowers the level for a moment just before a loud peak, so no peak goes past -2 dBFS and nothing is clipped flat.
+
+You can switch the level control off with **Use Automatic Level Control** on the **Audio** tab.
 
 # 8. Receiving and Last Heard
 
@@ -513,14 +517,17 @@ To report a problem, send **pidroid.log** from the folder `~/.local/share/pidroi
 These are for people who like to tune things. They may change in later versions. Start PiDroid from a terminal with the setting in front of the command. For example:
 
 ```
-PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.2/run_pidroid.sh
+PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.3/run_pidroid.sh
 ```
 
 | Setting | Default | What it does |
 |:--------|:--------|:-------------|
 | `PIDROID_ALC_TARGET_DBFS` | -20 | The level the ALC aims for on your voice, in dBFS. |
-| `PIDROID_ALC_MAX_GAIN_DB` | 12 | The most boost the ALC may add, in dB. |
+| `PIDROID_ALC_MAX_GAIN_DB` | 18 | The most boost the ALC may add, in dB. |
 | `PIDROID_ALC_GATE_DBFS` | -48 | Below this microphone level the ALC holds its gain, so pauses do not bring up background noise. |
+| `PIDROID_TX_CEILING_DBFS` | -2 | The peak limiter's ceiling: no peak you send goes above this level, in dBFS. A lower number (for example -4) is a little quieter on peaks. |
+| `PIDROID_TX_HPF_HZ` | 100 | The corner of the high-pass filter on your microphone, in Hz. `0` turns it off. |
+| `PIDROID_TX_LEGACY` | off | Set to `1` for the version 3.0.2 transmit audio (no high-pass filter, peaks cut off at -1 dBFS). For comparing the two on the air. |
 | `PIDROID_QSO_LOG` | on | Set to `0` to stop PiDroid asking about contacts. You can still add contacts by hand with **New...** in the QSO Log. |
 | `PIDROID_AMBE_DEVICE` | automatic | The serial device of the DVStick30, for example `/dev/ttyUSB1`, if PiDroid does not find it by itself. |
 | `PIDROID_HOME` | unset | A folder to keep PiDroid's settings (`config/`) and logs (`logs/`) in, instead of your home folder. Useful for trying PiDroid without touching your normal settings. |
@@ -530,7 +537,7 @@ PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.2/run_pidroid.sh
 Delete these:
 
 ```
-rm -rf ~/dev/pidroid/v3.0.2
+rm -rf ~/dev/pidroid/v3.0.3
 rm -f  ~/.local/share/applications/pidroid.desktop
 rm -f  ~/.config/pidroid.ini
 rm -rf ~/.config/pidroid

@@ -19,6 +19,7 @@
 #include <QBuffer>
 #include <QByteArray>
 #include <QIODevice>
+#include "core/TxLeveler.h"
 #include <memory>
 #include <queue>
 #include <mutex>
@@ -39,6 +40,8 @@ class TxSession : public QObject
     Q_OBJECT
 
 public:
+    // The level the transmit ALC aims for (dBFS RMS); the dial marks it.
+    static float alcTargetDbfs();
     explicit TxSession(AMBEVocoder* vocoder, QObject* parent = nullptr);
     ~TxSession() override;
 
@@ -113,8 +116,8 @@ private:
     // ALC state
     // -----------------------------------------------------------------------
     bool     m_useAlc      = true;
+    TxLeveler m_leveler;             // pad, high-pass, ALC and limiter (guarded by m_micMutex)
     float    m_alcGain     = 1.0f;   // current gain factor
-    float    m_alcRms      = 0.0f;   // running RMS estimate
     float    m_alcGainMin  = 99.0f;  // min gain seen this TX session
     float    m_alcGainMax  = 0.0f;   // max gain seen this TX session
     int      m_alcFrames   = 0;      // frames processed this TX session
@@ -123,6 +126,7 @@ private:
     // onMicDataReady() (main thread), read after the mic is disconnected.
     float    m_txRawPeak    = 0.0f;  // largest |raw mic sample|
     float    m_txOutPeak    = 0.0f;  // largest |sample| after pad and ALC, before the limiter
+    float    m_txSentPeak   = 0.0f;  // largest |sample| actually sent to the vocoder
     unsigned m_txRawClips   = 0;     // raw mic samples at full scale
     unsigned m_txLimited    = 0;     // samples the ALC peak limiter held back
     unsigned long m_txSamples = 0;

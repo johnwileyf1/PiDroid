@@ -12,6 +12,7 @@
 #include "utils/Logger.h"
 #include "utils/LogMacros.h"
 #include "core/AudioDeviceSelect.h"
+#include "core/TxLeveler.h"
 
 #include <QAudioDeviceInfo>
 #include <QByteArray>
@@ -47,9 +48,13 @@ void clearQueue(std::queue<int16_t>& q)
 // are read once from the environment, so they can be tuned by ear without a
 // rebuild:
 //   PIDROID_ALC_TARGET_DBFS   output RMS the ALC aims for        (default -20)
-//   PIDROID_ALC_MAX_GAIN_DB   most net gain it may add            (default +12)
+//   PIDROID_ALC_MAX_GAIN_DB   most net gain it may add            (default +18)
 //   PIDROID_ALC_GATE_DBFS     raw mic RMS below which the gain holds, so
 //                             pauses do not pump up the noise    (default -48)
+//   PIDROID_TX_CEILING_DBFS   peak ceiling of the look-ahead limiter (default -2)
+//   PIDROID_TX_HPF_HZ         high-pass corner, 0 = off          (default 100)
+//   PIDROID_TX_LEGACY=1       the v3.0.2 chain: no high-pass, hard clip at
+//                             -1 dBFS. For comparing on the air.
 // ---------------------------------------------------------------------------
 constexpr float kInputPad = 0.25f;
 
@@ -68,23 +73,40 @@ struct AlcParams
     float targetDbfs;
     float maxNetDb;
     float gateDbfs;
-    float targetRms;    // 16-bit sample units
-    float maxGain;      // applied after the input pad
-    float gateRms;      // in padded-signal units
+    float ceilingDbfs;
+    float hpfHz;
+    bool  legacy;
 };
 
 const AlcParams& alcParams()
 {
     static const AlcParams p = [] {
         AlcParams a;
-        a.targetDbfs = envFloat("PIDROID_ALC_TARGET_DBFS", -20.0f, -40.0f, -6.0f);
-        a.maxNetDb   = envFloat("PIDROID_ALC_MAX_GAIN_DB",  12.0f,  -6.0f, 24.0f);
-        a.gateDbfs   = envFloat("PIDROID_ALC_GATE_DBFS",   -48.0f, -80.0f, -20.0f);
-        a.targetRms  = 32768.0f * std::pow(10.0f, a.targetDbfs / 20.0f);
-        a.maxGain    = std::pow(10.0f, a.maxNetDb / 20.0f) / kInputPad;
-        a.gateRms    = 32768.0f * std::pow(10.0f, a.gateDbfs / 20.0f) * kInputPad;
+        a.targetDbfs  = envFloat("PIDROID_ALC_TARGET_DBFS", -20.0f, -40.0f, -6.0f);
+        a.maxNetDb    = envFloat("PIDROID_ALC_MAX_GAIN_DB",  18.0f,  -6.0f, 24.0f);
+        a.gateDbfs    = envFloat("PIDROID_ALC_GATE_DBFS",   -48.0f, -80.0f, -20.0f);
+        a.ceilingDbfs = envFloat("PIDROID_TX_CEILING_DBFS",  -2.0f, -12.0f,  -1.0f);
+        a.hpfHz       = envFloat("PIDROID_TX_HPF_HZ",       100.0f,   0.0f, 300.0f);
+        a.legacy      = qEnvironmentVariableIntValue("PIDROID_TX_LEGACY") == 1;
         return a;
     }();
+    return p;
+}
+
+TxLeveler::Params levelerParams(bool useAlc)
+{
+    const AlcParams& a = alcParams();
+    TxLeveler::Params p;
+    p.sampleRate  = 8000.0f;
+    p.inputPad    = kInputPad;
+    p.alc         = useAlc;
+    p.targetDbfs  = a.targetDbfs;
+    p.maxNetDb    = a.maxNetDb;
+    p.gateDbfs    = a.gateDbfs;
+    p.ceilingDbfs = a.ceilingDbfs;
+    p.hpf         = !a.legacy && a.hpfHz > 0.0f;
+    p.hpfHz       = a.hpfHz > 0.0f ? a.hpfHz : 100.0f;
+    p.limiter     = !a.legacy;
     return p;
 }
 
@@ -95,10 +117,17 @@ std::string describeAlc()
     s << std::fixed << std::setprecision(1)
       << "ALC settings: target=" << a.targetDbfs << " dBFS, max net gain="
       << a.maxNetDb << " dB, gate=" << a.gateDbfs << " dBFS raw";
+    if (a.legacy)
+        s << ", chain=legacy (no high-pass, hard clip at -1 dBFS)";
+    else
+        s << ", high-pass=" << (a.hpfHz > 0.0f ? a.hpfHz : 0.0f)
+          << " Hz, limiter ceiling=" << a.ceilingDbfs << " dBFS (look-ahead 5 ms)";
     return s.str();
 }
 
 } // namespace
+
+float TxSession::alcTargetDbfs() { return alcParams().targetDbfs; }
 
 TxSession::TxSession(AMBEVocoder* vocoder, QObject* parent)
     : QObject(parent)
@@ -119,8 +148,8 @@ void TxSession::initialize(const QString& callsign, const QString& deviceName)
     m_deviceName   = deviceName;
     m_audioOutput  = AppConfig::instance().audioOutputDevice();
     m_useAlc       = AppConfig::instance().useAlc();
+    m_leveler.configure(levelerParams(m_useAlc));
     m_alcGain      = 1.0f / kInputPad;   // net 0 dB until the ALC settles
-    m_alcRms       = 0.0f;
     m_alcGainMin   = 99.0f;
     m_alcGainMax   = 0.0f;
     m_alcFrames    = 0;
@@ -246,78 +275,50 @@ void TxSession::onMicDataReady()
         reinterpret_cast<const int16_t*>(data.constData());
     int count = data.size() / static_cast<int>(sizeof(int16_t));
 
-    const AlcParams& alc = alcParams();
-    const float TARGET_RMS = alc.targetRms;         // PIDROID_ALC_TARGET_DBFS
-    static constexpr float PEAK_LIMIT   = 32440.0f; // -1 dBFS hard ceiling
-    static constexpr float GAIN_MIN     = 0.05f;
-    const float GAIN_MAX = alc.maxGain;             // PIDROID_ALC_MAX_GAIN_DB
-    static constexpr float ATTACK_COEF  = 0.01f;
-    static constexpr float RELEASE_COEF = 0.0005f;
-    static constexpr float RMS_COEF     = 0.005f;
-    static constexpr float INPUT_PAD    = kInputPad; // -12 dB
-
     float diagRawSumSq = 0.0f;
+    float diagOutSumSq = 0.0f;
     int   diagCount    = 0;
 
     std::lock_guard<std::mutex> lk(m_micMutex);
     for (int i = 0; i < count; i += m_micDecimation * m_micChannels) {
-        float sample = static_cast<float>(samples[i]);
+        const float raw = static_cast<float>(samples[i]);
 
-        diagRawSumSq += sample * sample;
+        diagRawSumSq += raw * raw;
         ++diagCount;
 
         {
-            const float a = std::fabs(sample);
+            const float a = std::fabs(raw);
             if (a > m_txRawPeak) m_txRawPeak = a;
             if (a >= 32767.0f)   ++m_txRawClips;
             ++m_txSamples;
         }
 
-        sample *= INPUT_PAD;
+        // Pad, high-pass, ALC and look-ahead limiter (core/TxLeveler.h).
+        const float out = m_leveler.process(raw);
+        diagOutSumSq += out * out;
 
-        if (m_useAlc) {
-            m_alcRms = (1.0f - RMS_COEF) * m_alcRms +
-                        RMS_COEF * sample * sample;
-            float rms = std::sqrt(m_alcRms + 1.0f);
-
-            float desiredGain = TARGET_RMS / rms;
-            desiredGain = std::max(GAIN_MIN, std::min(GAIN_MAX, desiredGain));
-
-            if (rms < alc.gateRms) {
-                // Idle noise only: hold the gain so pauses do not pump it up.
-            } else if (desiredGain < m_alcGain) {
-                m_alcGain += (desiredGain - m_alcGain) * ATTACK_COEF;
-            } else {
-                m_alcGain += (desiredGain - m_alcGain) * RELEASE_COEF;
-            }
-
-            sample *= m_alcGain;
-
-            if (m_alcGain < m_alcGainMin) m_alcGainMin = m_alcGain;
-            if (m_alcGain > m_alcGainMax) m_alcGainMax = m_alcGain;
-            ++m_alcFrames;
-
-            {
-                const float a = std::fabs(sample);
-                if (a > m_txOutPeak) m_txOutPeak = a;
-                if (a > PEAK_LIMIT)  ++m_txLimited;
-            }
-            sample = std::max(-PEAK_LIMIT, std::min(PEAK_LIMIT, sample));
-        } else {
-            const float a = std::fabs(sample);
-            if (a > m_txOutPeak) m_txOutPeak = a;
-        }
-
-        m_micQueue.push(static_cast<int16_t>(sample));
+        m_micQueue.push(static_cast<int16_t>(std::lrint(out)));
     }
+
+    m_alcGain    = m_leveler.gain();
+    m_alcGainMin = m_leveler.gainMin();
+    m_alcGainMax = m_leveler.gainMax();
+    m_alcFrames  = static_cast<int>(m_leveler.frames());
+    m_txOutPeak  = m_leveler.prePeak();     // after pad and ALC, before the limiter
+    m_txSentPeak = m_leveler.outPeak();     // what actually goes to the vocoder
+    m_txLimited  = static_cast<unsigned>(m_leveler.limited());
 
     if (diagCount > 0) {
         float rawRms = std::sqrt(diagRawSumSq / diagCount + 1.0f);
         float rawDbfs = 20.0f * std::log10(rawRms / 32768.0f);
+        float outRms = std::sqrt(diagOutSumSq / diagCount + 1.0f);
+        float outDbfs = 20.0f * std::log10(outRms / 32768.0f);
 
         // GUI VU meter feed -- every mic callback (about 40 ms), so the
-        // dial tracks live speech. The slower log throttle is below.
-        emit audioLevelUpdated(rawDbfs, m_alcGain);
+        // dial tracks live speech. The meter shows the level that is sent to
+        // the vocoder (after the ALC and limiter), not the raw mic level.
+        // The slower log throttle is below.
+        emit audioLevelUpdated(outDbfs, m_alcGain);
 
         static int diagSkip = 0;
         if (++diagSkip >= 50) {
@@ -326,11 +327,8 @@ void TxSession::onMicDataReady()
             diag << std::fixed << std::setprecision(1)
                  << "mic raw RMS=" << rawRms
                  << " (" << rawDbfs << " dBFS)"
-                 << " ALC gain=" << m_alcGain << "x";
-            if (m_useAlc)
-                diag << " out~"
-                     << (rawDbfs + 20.0f * std::log10(INPUT_PAD * m_alcGain))
-                     << " dBFS";
+                 << " ALC gain=" << m_alcGain << "x"
+                 << " sent=" << outDbfs << " dBFS";
             LOG_INFO("TxSession", diag.str());
         }
     }
@@ -447,8 +445,14 @@ void TxSession::beginCapture()
     m_alcGainMin = 99.0f;       // the ALC summary is per over
     m_alcGainMax = 0.0f;
     m_alcFrames  = 0;
+    {   // fresh filter, ALC and limiter state for each over
+        std::lock_guard<std::mutex> lk(m_micMutex);
+        m_leveler.reset(true);          // keeps the ALC gain from the last over
+        m_alcGain = m_leveler.gain();
+    }
     m_txRawPeak  = 0.0f;        // so are the level statistics
     m_txOutPeak  = 0.0f;
+    m_txSentPeak = 0.0f;
     m_txRawClips = 0;
     m_txLimited  = 0;
     m_txSamples  = 0;
@@ -618,7 +622,8 @@ void TxSession::encodeLoop()
            << "TX levels: samples=" << m_txSamples
            << " rawPeak=" << db(m_txRawPeak) << " dBFS rawClips=" << m_txRawClips
            << " outPeak(before limiter)=" << db(m_txOutPeak)
-           << " dBFS limited=" << m_txLimited;
+           << " dBFS limited=" << m_txLimited
+           << " sentPeak=" << db(m_txSentPeak) << " dBFS";
         LOG_INFO("TxSession", lv.str());
     }
     LOG_INFO("TxSession", "encode thread exiting");

@@ -95,7 +95,7 @@
 <h2 id="what-pidroid-is-not">1.2 What PiDroid is not</h2>
 <ul>
 <li>It is <strong>not a radio.</strong> It does not transmit on the air by itself. It puts your voice on the internet.</li>
-<li>It supports <strong>YSF and DMR (BrandMeister)</strong>. <strong>D-STAR</strong> and <strong>FCS rooms</strong> are <strong>not yet available in PiDroid v3.0.2</strong>. The D-STAR button is greyed out.</li>
+<li>It supports <strong>YSF and DMR (BrandMeister)</strong>. <strong>D-STAR</strong> and <strong>FCS rooms</strong> are <strong>not yet available in PiDroid v3.0.3</strong>. The D-STAR button is greyed out.</li>
 <li>It is <strong>not a hotspot.</strong> PiDroid uses BrandMeister’s terminal protocol, which is meant for software with no radio of its own. BrandMeister’s own rules apply to your use of the network.</li>
 <li>It needs the <strong>DVStick30</strong>. There is no software voice encoder.</li>
 <li>It is <strong>not a certified emergency communications system</strong>.</li>
@@ -188,13 +188,13 @@
 <li>Wait while it builds PiDroid. This takes about 5 to 15 minutes on a Raspberry Pi, and less on a faster PC.</li>
 <li>If the installer says to log out and back in, do so. This gives you permission to use the DVStick30.</li>
 </ol>
-<p>The installer puts PiDroid in <code>~/dev/pidroid/v3.0.2</code> and adds a <strong>PiDroid</strong> entry to your menu.</p>
+<p>The installer puts PiDroid in <code>~/dev/pidroid/v3.0.3</code> and adds a <strong>PiDroid</strong> entry to your menu.</p>
 <h2 id="updating">3.2 Updating</h2>
 <p>Run the installer from the newer package. If PiDroid is already installed, the installer asks whether to <strong>move the old copy aside</strong>. Answer <strong>y</strong>. Your old copy is kept with a name ending in <code>.bak.&lt;date&gt;</code>. Your settings and your QSO log are kept, because they live in your home folder and not in the program folder.</p>
-<p>If you used PiDroid 1.0, 2.0, 3.0 or 3.0.1, version 3.0.2 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked <strong>heard</strong>.</p>
+<p>If you used PiDroid 1.0, 2.0, 3.0, 3.0.1 or 3.0.2, version 3.0.3 installs beside it in its own folder and uses the same settings file and the same QSO log, so your callsign, your YSF and DMR settings and your logged contacts carry over. Contacts that version 1.0 logged appear in the QSO Log marked <strong>heard</strong>.</p>
 <h1 id="first-start">4. First start</h1>
 <p>Start PiDroid from the menu (search for <strong>PiDroid</strong>), or in a terminal:</p>
-<pre><code>~/dev/pidroid/v3.0.2/run_pidroid.sh</code></pre>
+<pre><code>~/dev/pidroid/v3.0.3/run_pidroid.sh</code></pre>
 <p>The first time, the <strong>Settings</strong> window opens by itself. PiDroid has no built-in callsign, reflector, DMR ID or password, so nothing is filled in.</p>
 <ol type="1">
 <li>On the <strong>General</strong> tab, enter your callsign. PiDroid will not link until a callsign is set.</li>
@@ -249,7 +249,7 @@
 <tr class="even">
 <td>6</td>
 <td><strong>Audio Level</strong> dial</td>
-<td>Shows how loud your voice is while you transmit, and how loud the received audio is while you listen. The <strong>CLIP</strong> light comes on when the level is too high.</td>
+<td>Shows the level you are sending while you transmit (the amber mark is the level the Automatic Level Control aims for), and how loud the received audio is while you listen. The <strong>CLIP</strong> light comes on when a level is too high.</td>
 </tr>
 <tr class="odd">
 <td>7</td>
@@ -407,15 +407,17 @@
 <h2 id="the-space-bar">7.3 The space bar</h2>
 <p>The space bar works as PTT whenever the PiDroid window is active, except while you are typing in a text box (such as the callsign). If the PiDroid window loses focus while you are holding the space bar, PiDroid stops transmitting so it is never left keyed. The buttons on the QSO question bar (section 9.1) do not take the keyboard, so the space bar keeps keying while that bar is showing.</p>
 <h2 id="your-voice-level">7.4 Your voice level</h2>
-<p>While you transmit, the <strong>Audio Level</strong> dial shows your microphone level in dBFS (the scale runs from -60 to 0).</p>
+<p>While you transmit, the <strong>Audio Level</strong> dial shows the level PiDroid is sending, in dBFS (the scale runs from -60 to 0). It is measured after the Automatic Level Control (section 7.5), so it shows what the other stations get. A small <strong>amber mark</strong> on the dial at -20 shows the level the Automatic Level Control aims for.</p>
 <ul>
-<li><strong>Good:</strong> normal speech reaches the middle to upper part of the dial, roughly -24 to -12.</li>
-<li><strong>Too quiet:</strong> the needle hardly moves above -48. Received audio will sound grainy. Raise <strong>Input Volume</strong> in Settings, or the microphone volume in the system Sound settings.</li>
-<li><strong>Too loud:</strong> the needle sits in the red and the <strong>CLIP</strong> light flashes. Turn the microphone volume down a little.</li>
+<li><strong>Good:</strong> while you speak, the needle moves around the amber mark. It drops back between words.</li>
+<li><strong>Needle stays far below the mark:</strong> your microphone is too quiet for the Automatic Level Control to bring up. Raise <strong>Input Volume</strong> in Settings, or the microphone volume in the system Sound settings.</li>
+<li><strong>Needle stays well above the mark:</strong> your microphone is too loud. Turn the microphone volume down a little.</li>
 </ul>
+<p>The <strong>ALC:</strong> number next to the dial (section 7.5) tells you which way to adjust.</p>
 <h2 id="automatic-level-control-alc">7.5 Automatic Level Control (ALC)</h2>
-<p>PiDroid has an <strong>Automatic Level Control</strong>. It raises quiet voices and lowers loud ones so that you sound at a steady level to everyone. It is on by default. The number next to <strong>ALC:</strong> is the gain it is applying. If that number stays high (above about 10x) while you speak normally, your microphone is too quiet: turn it up.</p>
-<p>You can switch it off with <strong>Use Automatic Level Control</strong> on the <strong>Audio</strong> tab.</p>
+<p>PiDroid has an <strong>Automatic Level Control</strong>. It raises quiet voices and lowers loud ones so that you sound at a steady level to everyone. It is on by default. The number next to <strong>ALC:</strong> is the gain it is applying. If that number stays near its top (above about 20x) while you speak normally, your microphone is too quiet: turn it up. If it stays very low (below about 1.5x), your microphone is too loud: turn it down.</p>
+<p>Two things work with the level control to keep your audio clean. A <strong>high-pass filter</strong> at 100 Hz removes thumps, desk rumble and key clicks that carry no speech. A <strong>peak limiter</strong> lowers the level for a moment just before a loud peak, so no peak goes past -2 dBFS and nothing is clipped flat.</p>
+<p>You can switch the level control off with <strong>Use Automatic Level Control</strong> on the <strong>Audio</strong> tab.</p>
 <h1 id="receiving-and-last-heard">8. Receiving and Last Heard</h1>
 <p>Received voice plays through your headset or speaker. While someone is talking:</p>
 <ul>
@@ -1017,7 +1019,7 @@
 </table>
 <h1 id="advanced-settings">14. Advanced settings</h1>
 <p>These are for people who like to tune things. They may change in later versions. Start PiDroid from a terminal with the setting in front of the command. For example:</p>
-<pre><code>PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.2/run_pidroid.sh</code></pre>
+<pre><code>PIDROID_ALC_TARGET_DBFS=-22 ~/dev/pidroid/v3.0.3/run_pidroid.sh</code></pre>
 <table border="1" cellspacing="0" cellpadding="4" width="100%">
 
 <th bgcolor="#d9eef0"ead>
@@ -1035,7 +1037,7 @@
 </tr>
 <tr class="even">
 <td><code>PIDROID_ALC_MAX_GAIN_DB</code></td>
-<td>12</td>
+<td>18</td>
 <td>The most boost the ALC may add, in dB.</td>
 </tr>
 <tr class="odd">
@@ -1044,16 +1046,31 @@
 <td>Below this microphone level the ALC holds its gain, so pauses do not bring up background noise.</td>
 </tr>
 <tr class="even">
+<td><code>PIDROID_TX_CEILING_DBFS</code></td>
+<td>-2</td>
+<td>The peak limiter’s ceiling: no peak you send goes above this level, in dBFS. A lower number (for example -4) is a little quieter on peaks.</td>
+</tr>
+<tr class="odd">
+<td><code>PIDROID_TX_HPF_HZ</code></td>
+<td>100</td>
+<td>The corner of the high-pass filter on your microphone, in Hz. <code>0</code> turns it off.</td>
+</tr>
+<tr class="even">
+<td><code>PIDROID_TX_LEGACY</code></td>
+<td>off</td>
+<td>Set to <code>1</code> for the version 3.0.2 transmit audio (no high-pass filter, peaks cut off at -1 dBFS). For comparing the two on the air.</td>
+</tr>
+<tr class="odd">
 <td><code>PIDROID_QSO_LOG</code></td>
 <td>on</td>
 <td>Set to <code>0</code> to stop PiDroid asking about contacts. You can still add contacts by hand with <strong>New…</strong> in the QSO Log.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>PIDROID_AMBE_DEVICE</code></td>
 <td>automatic</td>
 <td>The serial device of the DVStick30, for example <code>/dev/ttyUSB1</code>, if PiDroid does not find it by itself.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>PIDROID_HOME</code></td>
 <td>unset</td>
 <td>A folder to keep PiDroid’s settings (<code>config/</code>) and logs (<code>logs/</code>) in, instead of your home folder. Useful for trying PiDroid without touching your normal settings.</td>
@@ -1062,7 +1079,7 @@
 </table>
 <h1 id="removing-pidroid">15. Removing PiDroid</h1>
 <p>Delete these:</p>
-<pre><code>rm -rf ~/dev/pidroid/v3.0.2
+<pre><code>rm -rf ~/dev/pidroid/v3.0.3
 rm -f  ~/.local/share/applications/pidroid.desktop
 rm -f  ~/.config/pidroid.ini
 rm -rf ~/.config/pidroid
